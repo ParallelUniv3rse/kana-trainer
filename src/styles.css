@@ -392,6 +392,27 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 .credits { font-size: .82rem; margin-top: 20px; }
 .app-version { font-size: .82rem; margin-top: 6px; }
 
+/* Word pictures (src/courses/words/picture.js). */
+.pic {
+  --pic: 2.6rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: .15em;
+  font-size: var(--pic); line-height: 1; color: var(--muted);
+}
+.pic-s { --pic: 1.6rem; }
+.pic-l { --pic: 4rem; }
+.pic-e { display: inline-block; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+.pic-scene { flex-wrap: wrap; font-size: calc(var(--pic) * .62); gap: .2em; }
+.pic-compare, .pic-seq { font-size: calc(var(--pic) * .8); gap: .25em; }
+.pic-hi { border-radius: 30%; background: var(--gold-bg); box-shadow: 0 0 0 .08em var(--gold); padding: .06em; }
+.pic-dim { opacity: .45; }
+.pic-side { display: inline-flex; padding: .08em; border-radius: 30%; }
+.pic-arrow { width: .55em; height: .55em; color: var(--muted); flex: none; }
+.pic-placeholder { width: 1em; height: 1em; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .pic-seq .pic-step, .pic-seq .pic-arrow { animation: pic-step .5s ease-out both; animation-delay: calc(var(--i) * .7s); }
+}
+@keyframes pic-step { from { opacity: 0; transform: scale(.7); } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }

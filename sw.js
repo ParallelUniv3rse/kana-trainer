@@ -35,6 +35,7 @@ const FILES = [
   './src/courses/kana/exercises/match.js',
   './src/courses/words/content.js',
   './src/courses/words/check.js',
+  './src/courses/words/picture.js',
   './src/content/words/stage0.js',
   './src/content/words/people.js',
   './src/content/words/body.js',
