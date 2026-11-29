@@ -121,3 +121,28 @@ In scope: completes AC6, AC7, AC9 (for the grid), AC10; advances AC8, AC11 (plan
 Findings
 
 None.
+
+## Step 4, round 1 — PASS
+
+Range: `f744841..HEAD`
+
+In scope: completes AC4, AC5, AC8, AC9, AC11 (plan step 4). The step changes a screen, so `scripts/verify.sh --smoke --shots <tmp>` was run. The smoke run does not open a word card, so two scratch Playwright scripts (outside the repo, using `scripts/browser.mjs`) seeded `w:` records at 390×844 in light and dark. The first seeded おかあさん, ママ, おとこのこ, あたま, わたし, いぬ and ワンワン. The second seeded おねえちゃん, ピヨピヨ, とり, おとこのこ, わたし and ありがとう, and replaced `speechSynthesis` with a stub that has a fake Japanese voice and records what is spoken. The scripts opened cards by mouse and keyboard, followed chips, read the card text and aria-labels, clicked "?" tiles and chips, and reloaded offline. A third script compared keyboard focus in a card with the kana chart's sheet.
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC4 | pass | Test "picture kinds" passes (`node scripts/run_tests.mjs`: `37 tests passed`). Scene with highlight on a card: おねえちゃん renders `pic pic-scene pic-l`, and 👧 is `pic-e pic-hi` on `--gold-bg` (`shots/light-zukan-card-scene.png`, `shots/dark-zukan-card-scene.png`). Compare: おとこのこ renders `pic pic-compare pic-l` with 👦 highlighted and 👧 dimmed (`shots/light-zukan-card-compare.png`). This range does not touch picture.js or `src/core/` (`git diff --stat f744841..HEAD -- src/core/ scripts/` is empty) |
+| AC5 | pass | The わたし card (`{ draw: 'me-girl' }`) shows a dashed square with a pencil. `.word-pic .pic` is `pic pic-draw pic-l`, and its `textContent` is `""`. The まる・ばつ rows for わたし and ぼく show the same placeholder. `shots/light-zukan-card-drawing.png`, `shots/dark-zukan-card-drawing.png` |
+| AC8 | pass | A met tile opens a `.sheet` with the picture, one `.word-sq` per character (5 for おかあさん, 6 for おねえちゃん), and 2 dashed guides each (`stroke-dasharray: 2.5px, 2.5px`, from `gridSvg`). Play button `aria-label="Play sound"`. With the stub voice, the word is spoken on open (`['おねえちゃん']`) and again on play (`['おねえちゃん','おねえちゃん']`). Family chips: おかあさん shows ママ → おかあさん; clicking ママ opens the ママ card, which shows → おかあさん. ピヨピヨ shows → とり (button) and "?" (unmet ひよこ, a span; clicking it leaves the ピヨピヨ card open, unchanged): `shots/dark-zukan-card-family.png`. まる・ばつ: 3 rows each for おかあさん, おねえちゃん, おとこのこ, わたし and ありがとう, with ⭕/❌, a picture and kana. Clicking a "?" tile opens no sheet, and body HTML length is the same, in light and dark. Also test "word card: picture, play, family and まる・ばつ, no Latin text" |
+| AC9 | pass | Card `innerText` matches no `[A-Za-z]` for every card opened (おかあさん, ママ, おとこのこ, わたし, あたま, おねえちゃん, ピヨピヨ, ありがとう), in light and dark. The only Latin is in aria-labels: `Play sound`, `Grows from`, `Grows into`. The grid is unchanged since step 3 round 2 |
+| AC11 | pass | `./src/courses/words/card.js` is in `FILES` (sw.js:41). `VERSION` check passes (`kana-v7` vs origin/main). With the network off, after the service worker took control, reloading, opening Words and the おかあさん card renders 5 squares with no errors: `shots/light-zukan-card-offline.png`. Smoke offline check PASS |
+| R1 | pass | All in-scope criteria met, see above |
+| R2 | pass | `scripts/verify.sh --smoke`: files, version, generated, rules, tests, smoke PASS; `verify: ok` |
+| R3 | pass | The diff touches only card.js, zukan.js, new styles.css rules, one `FILES` entry, one test import and a new test. No kana file and no `src/core/` file changed. Smoke passes with `scripts/` unmodified |
+| R4 | pass | See AC9. Prompts are pictures and kana. The play button and chip groups have English aria-labels |
+| R5 | pass | Kana on the card are in practice squares with `gridSvg` guides. The new CSS has no literal colours (no hex, rgb or hsl in the styles.css diff); it uses `--grid`, `--surface`, `--ink`, `--muted`, `--paper`, `--on-ink`, `--line`, `--ok`. Computed dark values: square border rgb(53,64,106), background rgb(24,32,61), kana rgb(227,232,245). Readable in both modes: `shots/light-zukan-card-scene.png`, `shots/dark-zukan-card-scene.png` |
+| R6 | pass | No new exercise, picture kind or content file. `git diff f744841..HEAD -- src/core/` is empty |
+| R7 | pass | Play button has an aria-label. Met chips are buttons with kana aria-labels, and unmet chips are `role="img" aria-label="?"`. Keyboard: Enter on a focused tile opens the card with focus on the play button. Tab moves to the chip, which has a gold `:focus-visible` outline (light rgb(201,138,12), dark rgb(244,191,69)): `shots/light-zukan-card-keyfocus.png`. Enter on a chip opens that word's card, and Escape closes it. The card adds no animation; seq pictures use the step 2 rules, which respect reduced motion. Focus is not trapped: Tab past the last control goes to the page behind. The kana chart's sheet does the same, because both use `sheet()` from src/core/dom.js, which this range does not change |
+
+Findings
+
+None.
