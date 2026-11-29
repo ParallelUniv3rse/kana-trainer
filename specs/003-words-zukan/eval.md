@@ -95,3 +95,29 @@ In scope: completes AC6, AC7, AC9 (for the grid), AC10; advances AC8, AC11 (plan
 Findings
 
 1. AC6 says Words "has its own icon and an aria-label", and the plan entry repeats "with a Words icon and an aria-label". The Words nav button has no `aria-label` attribute. Its accessible name comes only from the visible text "Words", and the icon is `aria-hidden`. The button is built by `navBar()` in src/core/router.js:50-52, which outputs only `data-tab` and `aria-current`, and the tab object in src/courses/words/course.js:14 has no field the router would use for it. To see it: open the app, then `document.querySelector('nav.tabs [data-tab="words"]').getAttribute('aria-label')` returns `null`. The step needs either a way to add the attribute within AC10's limits on `src/core/`, or a spec change agreed with the user.
+
+## Step 3, round 2 — PASS
+
+Range: `b6bbcea..HEAD`
+
+In scope: completes AC6, AC7, AC9 (for the grid), AC10; advances AC8, AC11 (plan step 3). The step adds a screen, so `scripts/verify.sh --smoke --shots <tmp>` was run. Since round 1 the code change is in src/courses/words/course.js: a MutationObserver sets `aria-label="Words"` on `nav.tabs [data-tab="words"]` whenever the nav is drawn. There is also a new test, tests/words-course.test.js. A scratch Playwright script (outside the repo, using `scripts/browser.mjs`) seeded `w:` records for ワンワン, ママ, いぬ, パン, あたま and おとこのこ at 390×844 in light and dark. It read every nav button's `aria-label` after load and after visiting each tab in turn (words, chart, settings, learn, words), read the Words text, clicked a "?" tile, and reloaded offline.
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC6 | pass | Round 1 finding fixed. Nav buttons read `learn:Learn`, `words:Words`, `chart:Characters`, `settings:Settings`, in that order. The Words button's `aria-label` is `Words` on first load and after every tab switch, in light and dark, and after an offline reload. The other buttons are untouched (`null`). Words has its own framed-picture icon. Test "words course: the Words nav button gets an aria-label" passes (`node scripts/run_tests.mjs`: `35 tests passed`). `shots/step3r2-light-zukan.png` |
+| AC7 | pass | 113 tiles across the five sections, unchanged since round 1. 7 met tiles (6 seeded words; パン appears in stage 0 and in food), shaded by strength. The rest are dashed "?" tiles. `shots/step3r2-light-zukan.png`, `shots/step3r2-dark-zukan.png` |
+| AC9 (grid) | pass | Words `main`: `latin: 0` in `innerText`, `0` outside buttons, `0` aria-labels with Latin letters, in light and dark |
+| AC10 | pass | `scripts/verify.sh --smoke`: files, version, generated, rules, tests, smoke PASS; `verify: ok`. `git diff --stat b6bbcea..HEAD -- src/core/ scripts/` is empty |
+| AC8 (advanced) | progress ok | Clicking a "?" tile opens no sheet or dialog, and the page HTML length is the same before and after, in light and dark |
+| AC11 (advanced) | progress ok | New files are in `FILES`; `VERSION` is `kana-v7` vs `kana-v6` on origin/main. After an offline reload the Words tab renders all 113 tiles, with the nav label present |
+| R1 | pass | All in-scope criteria met, see above |
+| R2 | pass | `scripts/verify.sh --smoke` ends `verify: ok` |
+| R3 | pass | No kana file changed since round 1. Smoke passes with `scripts/` unmodified. No page errors on any tab in the scratch run |
+| R4 | pass | See AC9. The only English is the nav label "Words" and its aria-label |
+| R5 | pass | The ずかん CSS is unchanged since round 1 and uses only CSS variables. Dark mode is readable: `shots/step3r2-dark-zukan.png` |
+| R6 | pass | `git diff b6bbcea..HEAD -- src/core/` is empty; the aria-label fix lives in src/courses/words/course.js |
+| R7 | pass | The Words icon button now has an aria-label (AC6). Met tiles are buttons with kana labels and a visible focus ring, unchanged since round 1 (`shots/step3-dark-zukan-keyfocus.png`). Motion still follows the reduced-motion rules |
+
+Findings
+
+None.
