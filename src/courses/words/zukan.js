@@ -1,13 +1,15 @@
 // The Words tab: the ずかん, one section per group and one tile per word.
 // A word with no record is a "?" tile; a met word shows its picture, shaded by
-// strength() on the same scale as the kana chart. No rōmaji, no English.
+// strength() on the same scale as the kana chart, and opens its card (card.js).
+// No rōmaji, no English.
 import * as store from '../../store.js';
 import { strength } from '../../srs.js';
 import { h, esc } from '../../core/dom.js';
 import { GROUPS, WORDS } from './content.js';
 import { picture } from './picture.js';
+import { openCard } from './card.js';
 
-export function zukanScreen() {
+export function zukanScreen(env) {
   const items = store.get().items;
   const screen = h('<main class="screen zukan"><header class="top"><h1 class="jp" lang="ja">ずかん</h1></header></main>');
   for (const g of GROUPS) {
@@ -17,6 +19,11 @@ export function zukanScreen() {
     for (const id of g.ids) tiles.appendChild(tile(WORDS[id], items[id]));
     screen.appendChild(sec);
   }
+  // Only met tiles are buttons; a "?" tile opens nothing.
+  screen.addEventListener('click', (e) => {
+    const b = e.target.closest('button.zukan-tile.met');
+    if (b) openCard(b.dataset.id, env);
+  });
   return screen;
 }
 

@@ -1,0 +1,83 @@
+// A word's card in the ずかん: its picture, its kana in practice squares, a
+// play button, the word it grows from and the words that grow from it, and its
+// まる・ばつ examples. Only pictures and kana are shown; English appears only in
+// aria-labels.
+import * as store from '../../store.js';
+import { gridSvg } from '../../trace.js';
+import { h, esc, ICON, sheet } from '../../core/dom.js';
+import { WORDS, wordId, growsInto } from './content.js';
+import { picture } from './picture.js';
+
+const ARROW = '<svg class="word-link-ic" viewBox="0 0 24 24" aria-hidden="true">'
+  + '<path d="M5 12h12M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/** Each character of `kana` in a practice square with dashed centre guides. */
+export function kanaSquares(kana) {
+  const chars = [...kana];
+  const row = h(`<div class="word-kana" lang="ja" style="--n:${chars.length}" aria-label="${esc(kana)}" role="img"></div>`);
+  for (const ch of chars) {
+    const sq = h(`<span class="word-sq" aria-hidden="true"><span class="jp">${esc(ch)}</span></span>`);
+    sq.prepend(gridSvg());
+    row.appendChild(sq);
+  }
+  return row;
+}
+
+/** A chip for a related word: a button when met, a "?" when not. */
+function chip(id, items) {
+  const w = WORDS[id];
+  if (!items[id]) {
+    return `<span class="chip word-chip unmet" role="img" aria-label="?"><span aria-hidden="true">?</span></span>`;
+  }
+  return `<button class="chip word-chip" type="button" data-word="${esc(id)}" aria-label="${esc(w.kana)}">`
+    + `${picture(w.pic, { size: 's' }).outerHTML}<small class="jp" lang="ja">${esc(w.kana)}</small></button>`;
+}
+
+// The word's family on one line: the words it grows from, an arrow, the word
+// itself, an arrow, the words that grow from it.
+function family(word, roots, kids, items) {
+  if (!roots.length && !kids.length) return '';
+  const group = (label, ids) => `<span class="word-links" role="group" aria-label="${label}">${ids.map((i) => chip(i, items)).join('')}</span>`;
+  return '<div class="word-family">'
+    + (roots.length ? group('Grows from', roots) + ARROW : '')
+    + `<span class="chip word-chip self" lang="ja"><small class="jp">${esc(word.kana)}</small></span>`
+    + (kids.length ? ARROW + group('Grows into', kids) : '')
+    + '</div>';
+}
+
+function maruBatsu(word) {
+  if (!word.maruBatsu) return '';
+  const rows = word.maruBatsu.map(([mark, pic, kana]) => {
+    const k = kana || word.kana;
+    return `<li class="mb-row ${mark === '⭕' ? 'mb-yes' : 'mb-no'}">`
+      + `<span class="mb-mark pic-e" aria-hidden="true">${esc(mark)}</span>`
+      + `${picture(pic, { label: k }).outerHTML}`
+      + `<span class="jp" lang="ja">${esc(k)}</span></li>`;
+  }).join('');
+  return `<ul class="word-mb" lang="ja" aria-label="まる・ばつ">${rows}</ul>`;
+}
+
+/** Open the card for a met word. `say` speaks text. */
+export function openCard(id, { say }) {
+  const word = WORDS[id];
+  if (!word) return;
+  const items = store.get().items;
+  const roots = word.roots.map(wordId).filter((r) => WORDS[r]);
+  const body = h(`<div class="word-card" data-id="${esc(id)}">
+    <div class="word-pic"></div>
+    <div class="word-say"></div>
+    <button class="sound" type="button" data-act="say" aria-label="Play sound">${ICON.sound}</button>
+    ${family(word, roots, growsInto(id), items)}
+    ${maruBatsu(word)}
+  </div>`);
+  body.querySelector('.word-pic').appendChild(picture(word.pic, { label: word.kana, size: 'l' }));
+  body.querySelector('.word-say').appendChild(kanaSquares(word.kana));
+  const close = sheet(body);
+  body.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.act === 'say') say(word.kana);
+    else if (b.dataset.word) { close(); openCard(b.dataset.word, { say }); }
+  });
+  say(word.kana);
+}

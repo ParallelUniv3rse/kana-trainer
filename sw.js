@@ -38,6 +38,7 @@ const FILES = [
   './src/courses/words/picture.js',
   './src/courses/words/kind.js',
   './src/courses/words/zukan.js',
+  './src/courses/words/card.js',
   './src/courses/words/course.js',
   './src/content/words/stage0.js',
   './src/content/words/people.js',
