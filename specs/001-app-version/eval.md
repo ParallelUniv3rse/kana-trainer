@@ -28,3 +28,29 @@ Findings
 None.
 
 Note, not a finding: in the smoke run's own light-settings.png, Settings shows "Offline: Checking…" and no version line, because the screenshot is taken before the service worker has stored the files. Step 2 adds the smoke check that waits for the service worker.
+
+## Step 2, round 1 — PASS
+
+Range: `df15696..382e47b`
+
+In scope: AC1, AC4 (plan step 2, completes AC4). The diff touches only scripts/smoke.mjs.
+
+Evaluator scratch: `/tmp/claude-0/eval001-s2/` (not in the repo). Mutations were made on copies of the repo there, never in the repo.
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC1 | pass | `scripts/verify.sh --smoke --shots /tmp/claude-0/eval001-s2/smoke`: `PASS smoke`. The smoke run now reads VERSION from sw.js (smoke.mjs:10) and checks `.app-version` reads `Version kana-v6` in light and dark (smoke.mjs:58-64, 125-126). Its own screenshots now show the line: shots/smoke-light-settings.png, shots/smoke-dark-settings.png. Mutation, line text changed to `Version ${v}x`: smoke exits 1 with `light: Settings should show "Version kana-v6", got "Version kana-v6x"` (and dark, offline) |
+| AC4 | pass | smoke.mjs:152 checks the line after `server.close()`, `setOffline(true)` and a reload; the real run passes. Mutation, line rendered only when `navigator.onLine`: smoke exits 1 with only `offline: Settings should show "Version kana-v6", got no version line`. Mutation, line never rendered: three messages (light, dark, offline), and `verify.sh --smoke` prints them under `FAIL smoke` |
+| R1 | pass | AC1 and AC4 are met (rows above) |
+| R2 | pass | `scripts/verify.sh`: files, version, generated, rules PASS, tests SKIP, `verify: ok`. With `--smoke`: also `PASS smoke`, `verify: ok` |
+| R3 | pass | No served file changed (`git diff --stat`: scripts/smoke.mjs only, plus specs). Existing smoke steps are unchanged; the run still goes through lesson, review, drill, chart and offline and reports `smoke ok: intro, pick-reading, trace, type, pick-char, listen, match; offline reload` |
+| R4 | n/a | No Words tab yet |
+| R5 | n/a | No served file, style or markup changed |
+| R6 | n/a | No core/ yet |
+| R7 | n/a | No served file changed; no controls, focus or motion added |
+
+Findings
+
+None.
+
+Note, not a finding: in `stored()` (smoke.mjs:67-70) the `includes(v)` result has no effect. `page.waitForFunction` with an async function resolves as soon as the promise settles, even when it resolves to false: a probe waiting for `kana-v999` resolved after 54 ms with value `false` (`/tmp/claude-0/eval001-s2/probe/stored.mjs`). The `await navigator.serviceWorker.ready` inside it does hold the run until the worker is active, which is after its install has filled the cache: with install delayed 14 s on a copy, the dark run waited about 4 s there and passed. So the wait works today; only the cache-name test in it is dead.
