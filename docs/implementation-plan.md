@@ -108,6 +108,16 @@ Saved progress stays under `kana.progress.v1`, and existing progress keeps worki
 
 Word records use the same spaced repetition as kana. XP, the daily goal and the streak are shared between both tabs.
 
+### Interface decisions
+
+| Topic | Decision |
+|---|---|
+| Buttons | English in both tabs (Check, Continue, Quit), as in the kana tab today |
+| Exercise prompts | Simple Japanese with an icon (どれ？, なあに？) in the Words tab |
+| Settings | English |
+| XP, daily goal, streak | Shared across both tabs |
+| Hearts | Word lessons and reviews use hearts like kana lessons; books have none |
+
 ## Steps
 
 Each step is one or more commits, ends with the app working, and is checked by running `tests.html` and clicking through the app in a phone-sized browser.
