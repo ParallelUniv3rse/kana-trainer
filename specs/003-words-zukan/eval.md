@@ -24,3 +24,26 @@ Evaluator scratch: `/tmp/claude-0/-home-user-kana-trainer/5a3abd94-117a-5c49-b7c
 Findings
 
 1. AC1 requires "a one-word English gloss `en`" for each word. Three stage 0 glosses are two English words joined by a hyphen: `ごちそうさま` → `'done-eating'` (src/content/words/stage0.js:58), `あーん` → `'open-wide'` (stage0.js:36), `あーあ` → `'oh-no'` (stage0.js:62). The checker misses them because it only rejects whitespace (src/courses/words/check.js:84, `/\s/.test(w.en)`). To see them: `git grep -n "en: '[^']*-" src/content/words/`. Hyphenated single words that are glosses in their own right (`clickety-clack`, `nee-naw`, `bye-bye`, `tidy-up`) are not counted here.
+
+## Step 1, round 2 — PASS
+
+Range: `87a3bd8..d2127a4`
+
+In scope: AC1, AC2, AC3 (plan step 1). The step changes no screen and no lesson flow, so `scripts/verify.sh` was run without `--smoke`. Since round 1, the only changes are three `en` glosses in stage0.js and one new test.
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC1 | pass | Round 1 finding fixed: `あーん` → `'aah'` (src/content/words/stage0.js:36), `ごちそうさま` → `'finished'` (stage0.js:58), `あーあ` → `'oops'` (stage0.js:62). `git grep -n "en: '[^']*-" src/content/words/` now lists only `clickety-clack`, `nee-naw`, `tidy-up` and `bye-bye`, which are single English words. Every `kana:` line in the five files carries an `en: '…'` (grep for `kana:` lines without `en: '` returns nothing). New test "content: en glosses are one English word" (tests/words-content.test.js:56) passes. "curriculum counts" passes (44/13/12/22/22; food.js has 20 defined words and 2 refs). Pictures, roots and まる・ばつ cards are unchanged since round 1, where they were checked against `docs/curriculum.md` |
+| AC2 | pass | `node scripts/run_tests.mjs`: `31 tests passed`, including the content checks named in round 1. check.js is unchanged since round 1, when a mutation showed it catches a clash and an unknown root |
+| AC3 | pass | Test "content checker reports problems" (tests/words-content.test.js) passes in the run above, unchanged since round 1 |
+| R1 | pass | AC1, AC2, AC3 met, see above |
+| R2 | pass | `scripts/verify.sh`: files, version, generated, rules, tests PASS; `verify: ok` |
+| R3 | pass | `git diff --stat 87a3bd8..HEAD` touches no kana file and no app screen; kana tests pass in the same run |
+| R4 | n/a | No Words tab yet; nothing in this step renders, so the glosses are shown nowhere |
+| R5 | n/a | No markup, style or rendering changed |
+| R6 | pass | `git diff 87a3bd8..HEAD -- src/core/` is empty |
+| R7 | n/a | No controls, focus or motion added |
+
+Findings
+
+None.
