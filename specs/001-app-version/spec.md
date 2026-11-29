@@ -1,6 +1,6 @@
 # 001: app version in Settings
 
-Status: draft
+Status: approved 2026-11-29
 
 ## Goal
 
