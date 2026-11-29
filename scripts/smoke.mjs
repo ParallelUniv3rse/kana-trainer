@@ -7,6 +7,7 @@ import { ROOT, serve, launch, watch } from './browser.mjs';
 
 const shots = path.resolve(process.argv[2] || path.join(tmpdir(), 'kana-smoke'));
 const problems = [];
+const VERSION = readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/const VERSION = '([^']+)'/)[1];
 
 /** Waits for finite animations, so screenshots and coordinates are stable. */
 const settle = (page) => page.evaluate(() => Promise.race([
@@ -52,6 +53,21 @@ async function play(page, mode, session, { missOne = false } = {}) {
   }
   throw new Error(`${session}: did not finish after 80 exercises`);
 }
+
+/** Opens Settings and checks it names the stored version, as in sw.js. */
+async function expectVersion(page, when) {
+  await page.click('nav.tabs [data-tab="settings"]');
+  const want = `Version ${VERSION}`;
+  const line = await page.waitForSelector('.app-version', { timeout: 5000 }).catch(() => null);
+  const got = line && (await line.textContent()).trim();
+  if (got !== want) problems.push(`${when}: Settings should show "${want}", got ${got ? `"${got}"` : 'no version line'}`);
+}
+
+/** Waits until the service worker is active and has stored this version's files. */
+const stored = (page) => page.waitForFunction(async (v) => {
+  await navigator.serviceWorker.ready;
+  return (await caches.keys()).includes(v);
+}, VERSION);
 
 async function expectHeading(page, text) {
   const got = await page.textContent('.screen.finish h1');
@@ -106,7 +122,8 @@ async function run(browser, server, mode) {
 
   await page.click('nav.tabs [data-tab="chart"]');
   await shot(page, mode, 'chart');
-  await page.click('nav.tabs [data-tab="settings"]');
+  await stored(page);
+  await expectVersion(page, mode);
   await shot(page, mode, 'settings');
 
   return { context, page, types };
@@ -132,6 +149,7 @@ async function offline(server, { context, page }) {
   }, listed);
   if (missing.length) problems.push(`offline: not cached: ${missing.join(', ')}`);
   await shot(page, 'light', 'offline');
+  await expectVersion(page, 'offline');
 }
 
 let server;
