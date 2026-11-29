@@ -47,3 +47,25 @@ In scope: AC1, AC2, AC3 (plan step 1). The step changes no screen and no lesson 
 Findings
 
 None.
+
+## Step 2, round 1 — PASS
+
+Range: `85fc07d..ac7b894`
+
+In scope: the plan entry now says "advances 4, 5" and completes no criterion. In this range the builder changed the entry from "completes 5; advances 4" and moved AC5 to step 4. The change matches the spec: AC5's check is the card screenshot `light-zukan-card-drawing.png`, and no card exists before step 4. AC4 and AC5 were still checked as far as this step reaches. The step adds a module and CSS that no screen uses yet, so `scripts/verify.sh` was run without `--smoke`. The pictures were captured with a scratch Playwright script (outside the repo) that loads `picture.js` on a same-origin page with `src/styles.css`, in light and dark, with and without reduced motion.
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC4 (advanced) | progress ok | `src/courses/words/picture.js` builds `pictureKinds` with `makeRegistry` from `src/core/registry.js` and registers five kinds, one object each (emoji, scene, compare, seq, draw). Test "picture kinds" (tests/picture.test.js:8) checks the registry order, renders one spec of each kind into the DOM and checks the scene highlight, the compare side, the seq steps and arrow, and the placeholder. "picture: every word picture has a kind…" covers every word and まる・ばつ picture. All tests pass. The card screenshots are due in step 4 |
+| AC5 (advanced) | progress ok | The `draw` kind returns an SVG dashed square with a pencil for placeholder, missing or unknown drawings (picture.js:24-28, 70-73). Test "picture: unknown drawings and specs render as the placeholder" checks this and that no text is rendered. Visible in `specs/003-words-zukan/shots/step2-light-pictures.png` (bottom row). The card screenshot is due in step 4 |
+| R1 | pass | No criterion completes in this step. The advanced parts of AC4 and AC5 have evidence, see above |
+| R2 | pass | `scripts/verify.sh`: files, version, generated, rules, tests PASS; `verify: ok`. `node scripts/run_tests.mjs`: `34 tests passed` |
+| R3 | pass | `git diff --stat 85fc07d..HEAD` touches only picture.js, its test, one test import, one `FILES` entry and new `.pic*` rules appended to styles.css. No kana file or screen changes. Kana tests pass in the same run |
+| R4 | pass | No Words tab yet. The rendered pictures carry no Latin text: tests check `!/[A-Za-z]/` on every kind and on every word's picture, and aria-label is the kana or empty (picture.js:86) |
+| R5 | pass | The new rules use only `var(--muted)`, `var(--gold)` and `var(--gold-bg)` (styles.css .pic* block). Computed pic colour: light rgb(107,117,148), dark rgb(141,152,185). Readable in both: `shots/step2-light-pictures.png`, `shots/step2-dark-pictures-reduced-motion.png`. Practice squares do not apply yet: these are pictures, not study characters |
+| R6 | pass | `git diff 85fc07d..HEAD -- src/core/` is empty. Each kind is one `register()` call in picture.js |
+| R7 | pass | Reduced motion: with `reducedMotion: 'reduce'` the computed `.pic-step` animation is `none` and the second step has opacity 1 straight away. With `no-preference` it is `pic-step` and starts at opacity 0 (the animation is inside `@media (prefers-reduced-motion: no-preference)`, styles.css). The emoji spans are `aria-hidden` inside a `role="img"` wrapper. No buttons or focusable controls are added |
+
+Findings
+
+None.
