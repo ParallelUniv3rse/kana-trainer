@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kana Trainer tests</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 1.5rem; }
+  .pass::marker { content: '\2713  '; color: #2a7a2a; }
+  .fail { color: #a32020; }
+  .fail::marker { content: '\2717  '; }
+</style>
+</head>
+<body>
+<h1>Kana Trainer tests</h1>
+<p id="summary">Running…</p>
+<ul id="results"></ul>
+<script type="module">
+  // Developer page: not cached by the service worker, not part of the app.
+  // scripts/run_tests.mjs opens it and reads window.testResults.
+  import { run } from './tests/harness.js';
+  import './tests/srs.test.js';
+  import './tests/registry.test.js';
+  import './tests/kinds.test.js';
+  import './tests/lesson.test.js';
+
+  const r = await run(document.getElementById('results'));
+  document.getElementById('summary').textContent = `${r.passed} passed, ${r.failed} failed`;
+</script>
+</body>
+</html>
