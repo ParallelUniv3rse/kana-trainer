@@ -1,0 +1,66 @@
+// Stage 0: first words (docs/curriculum.md, "Stage 0: first words").
+// A word: kana, pic (a picture spec, see src/courses/words/content.js), roots
+// (kana of the words it grows from), en (one-word gloss for the peek setting),
+// and maruBatsu ([mark, pic, kana of the word it shows]) where it has a card.
+export default {
+  id: 'stage0',
+  stage: 0,
+  title: 'はじめての ことば',
+  words: [
+    // Sounds
+    { kana: 'いないいないばあ', pic: { seq: ['🙈', '😄'] }, roots: [], en: 'peekaboo' },
+    { kana: 'ワンワン', pic: '🐶', roots: [], en: 'woof' },
+    { kana: 'ニャンニャン', pic: '🐱', roots: [], en: 'meow' },
+    { kana: 'モーモー', pic: '🐮', roots: [], en: 'moo' },
+    { kana: 'ピヨピヨ', pic: '🐤', roots: [], en: 'cheep' },
+    { kana: 'チューチュー', pic: '🐭', roots: [], en: 'squeak' },
+    { kana: 'パオーン', pic: '🐘', roots: [], en: 'trumpet' },
+    { kana: 'ブーブー', pic: '🚗', roots: [], en: 'vroom' },
+    { kana: 'ガタンゴトン', pic: '🚃', roots: [], en: 'clickety-clack' },
+    { kana: 'ブーン', pic: '✈️', roots: [], en: 'zoom' },
+    { kana: 'ピーポー', pic: '🚑', roots: [], en: 'nee-naw' },
+    // People
+    { kana: 'ママ', pic: '👩', roots: [], en: 'mommy' },
+    { kana: 'パパ', pic: '👨', roots: [], en: 'daddy' },
+    { kana: 'ばあば', pic: '👵', roots: [], en: 'granny' },
+    { kana: 'じいじ', pic: '👴', roots: [], en: 'grandpa' },
+    { kana: 'あかちゃん', pic: '👶', roots: [], en: 'baby' },
+    // Routines (baby words)
+    { kana: 'まんま', pic: '🍚', roots: [], en: 'food' },
+    { kana: 'ねんね', pic: '😴', roots: [], en: 'sleepy' },
+    { kana: 'だっこ', pic: '🤱', roots: [], en: 'cuddle' },
+    { kana: 'くっく', pic: '👟', roots: [], en: 'shoes' },
+    { kana: 'おてて', pic: '✋', roots: [], en: 'handy' },
+    { kana: 'あんよ', pic: '🦶', roots: [], en: 'footsie' },
+    { kana: 'ないない', pic: { seq: ['🧸', '📦'] }, roots: [], en: 'tidy-up' },
+    { kana: 'あーん', pic: { scene: ['😮', '🥄'] }, roots: [], en: 'open-wide' },
+    { kana: 'ふーふー', pic: { scene: ['🌬️', '🍜'] }, roots: [], en: 'blow' },
+    { kana: 'おふろ', pic: '🛁', roots: [], en: 'bath' },
+    { kana: 'パン', pic: '🍞', roots: [], en: 'bread' },
+    { kana: 'おちゃ', pic: '🍵', roots: [], en: 'tea' },
+    // Social words and exclamations
+    { kana: 'はい', pic: '🙋', roots: [], en: 'yes' },
+    { kana: 'うん', pic: { draw: 'nod' }, roots: [], en: 'yeah' },
+    { kana: 'いや', pic: '🙅', roots: [], en: 'no' },
+    { kana: 'どうぞ', pic: { scene: ['🤲', '🍪'] }, roots: [], en: 'please' },
+    {
+      kana: 'ありがとう', pic: { seq: ['🎁', '🙇'] }, roots: [], en: 'thanks',
+      maruBatsu: [
+        ['⭕', { seq: ['🎁', '🙇'] }],
+        ['❌', { scene: ['🤲', '🍪'] }, 'どうぞ'],
+        ['❌', '👋', 'バイバイ'],
+      ],
+    },
+    { kana: 'バイバイ', pic: '👋', roots: [], en: 'bye-bye' },
+    { kana: 'おはよう', pic: { scene: ['👩', '👋', '🧒', '🌅'] }, roots: [], en: 'morning' },
+    { kana: 'おやすみ', pic: { scene: ['🌙', '😴'] }, roots: [], en: 'goodnight' },
+    { kana: 'いただきます', pic: { scene: ['🙏', '🍚'] }, roots: [], en: 'grace' },
+    { kana: 'ごちそうさま', pic: { scene: ['🙏', '🍽️'] }, roots: [], en: 'done-eating' },
+    { kana: 'おいしい', pic: '😋', roots: [], en: 'yummy' },
+    { kana: 'いたい', pic: '🤕', roots: [], en: 'ouch' },
+    { kana: 'あっ', pic: '❗', roots: [], en: 'oh' },
+    { kana: 'あーあ', pic: '😩', roots: [], en: 'oh-no' },
+    { kana: 'あっち', pic: '👉', roots: [], en: 'there' },
+    { kana: 'こっち', pic: '👈', roots: [], en: 'here' },
+  ],
+};
