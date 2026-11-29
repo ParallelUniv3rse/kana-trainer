@@ -47,3 +47,29 @@ In scope: AC1, AC2, AC7 (completed by this step). AC3 and AC4 are only advanced;
 Findings
 
 None.
+
+## Step 3, round 1 — PASS
+
+Range: `4e0408a..HEAD`
+
+In scope: AC3, AC4, AC6, AC8, AC9, AC10 (completed by this step).
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC3 | pass | `node scripts/run_tests.mjs` → `20 tests passed`, including "kana exercises registered" (`tests/registry.test.js:38-45`), which checks the list is exactly intro, pick-reading, pick-char, listen, type, trace, match, each with a `render` function, and that the kana course supplies them. `grep -rn import src/courses/kana/exercises/` shows imports only from `core/dom.js`, `trace.js`, `../ui.js` and `../lesson.js`; none from `core/runner.js` |
+| AC4 | pass | "item kind for h:あ" and "item kind for k:ア" pass (`tests/kinds.test.js:8-27`). The literal verdict `<span class="jp" lang="ja">あ</span> is a` and chip `<span class="jp">あ</span><small>a</small>` match main's `src/app.js:598-599` (verdict) and `:823` (finish-screen chip), checked with `git show origin/main:src/app.js` |
+| AC6 | pass | "kana node types" passes (`tests/registry.test.js:47-60`): types `lesson`, `review`, each with draw and start, every path lesson resolves to a type, and the lesson node's markup is compared with a literal. The smoke run's light-learn shot matches the step 1 evidence (shots/light-learn.png) |
+| AC8 | pass | Own Playwright script (scratchpad, not repo) seeds `kana.progress.v1` with four finished lessons, 8 learned items, 135 XP, 25 XP today and a 4-day streak, then reloads. Output on HEAD: `status: 4 day streak 25 / 20 XP`; nodes `h-vowels-1`, `h-vowels-2`, `h-vowels-review`, `h-k-1` are `node done … completed`, `け こ` is `node current`, the rest locked; no console or page errors. The same script against an origin/main worktree gives identical text output and byte-identical screenshots (`cmp`). shots/light-learn-seeded.png (top: status bar, path), shots/light-learn-seeded-path.png (scrolled to the current node) |
+| AC9 | pass | `tests.html` sets `window.testResults` through `tests/harness.js:52`; `node scripts/run_tests.mjs` → `20 tests passed` (≥15). Covers SRS grading and intervals (`tests/srs.test.js`, 6 tests), lesson, review and drill builders with queue lengths and exercise types under seeded `Math.random` (`tests/lesson.test.js`), the registry (`tests/registry.test.js`) and item kinds (`tests/kinds.test.js`). No test touches `localStorage` (`grep -rn "localStorage\|store" tests/` empty) |
+| AC10 | pass | `scripts/verify.sh --smoke --shots`: `PASS files`, `PASS version`, `PASS smoke` (includes the offline reload). `sw.js` VERSION `kana-v6` (main `kana-v5`); `tests.html` and `tests/` are not in `FILES`, as the spec says |
+| R1 | pass | every in-scope criterion met, rows above |
+| R2 | pass | `scripts/verify.sh --smoke --shots`: files, version, generated, rules, tests, smoke all PASS; `verify: ok` |
+| R3 | pass | diff adds only `tests.html` and `tests/*`; `src/` untouched; smoke passes with `git diff origin/main -- scripts/` empty; seeded-progress run identical to main (AC8) |
+| R4 | n/a | no Words tab; the diff adds only test files |
+| R5 | n/a | no served file or screen changes; `tests.html` is a developer page outside the app and not cached |
+| R6 | n/a | no exercise, picture kind or content file added; the spec allows this feature to edit core |
+| R7 | n/a | no app UI changed; the diff adds only the developer test page and test modules |
+
+Findings
+
+None.
