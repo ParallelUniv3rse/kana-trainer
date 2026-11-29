@@ -69,3 +69,29 @@ In scope: the plan entry now says "advances 4, 5" and completes no criterion. In
 Findings
 
 None.
+
+## Step 3, round 1 — FAIL
+
+Range: `b6bbcea..HEAD`
+
+In scope: completes AC6, AC7, AC9 (for the grid), AC10; advances AC8, AC11 (plan step 3). The step adds a screen, so `scripts/verify.sh --smoke --shots <tmp>` was run. The smoke run does not visit the Words tab, so a scratch Playwright script (outside the repo, using `scripts/browser.mjs`) seeded `kana.progress.v1` with `w:` records at boxes 0–9 for いぬ, ねこ, わんわん, おかあさん, おとこのこ, いないいないばあ, あたま, パン, め (plus one `h:あ`). It then opened Words at 390×844 in light and dark, read the DOM, clicked a "?" tile, tabbed through with the keyboard, and reloaded offline.
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC6 | fail | Order and icon are right: nav buttons read `learn/Learn, words/Words, chart/Characters, settings/Settings`, and Words has its own framed-picture SVG (src/courses/words/course.js:7-10). `shots/step3-light-zukan.png`. But the Words button has no aria-label: `getAttribute('aria-label')` is `null` on every nav button. See finding 1 |
+| AC7 | pass | Sections in order with Japanese titles and tile counts: `stage0 はじめての ことば 44`, `people かぞく と ひと 13`, `body からだ 12`, `animals どうぶつ 22`, `food たべもの と のみもの 22` (113 tiles). Unmet words are `?` tiles; seeded words show their picture, with `--s` equal to `strength()` (いぬ 1.00, おとこのこ 0.78, パン 0.67, め 0.00). The shading rule is the same as the kana chart's (styles.css:428-431 vs 370-373). パン shows as met in both stage 0 and food (ref). `shots/step3-light-zukan.png`, `shots/step3-dark-zukan.png`, `shots/step3-light-zukan-full.png` (the full-page capture also shows the fixed nav mid-page; that is a capture artifact) |
+| AC9 (grid) | pass | The Words `main` text, with button text removed and also as full `innerText`, matches no `[A-Za-z]`. No aria-label inside `main` contains Latin letters (they are kana or `?`). Same result in light and dark |
+| AC10 | pass | `scripts/verify.sh --smoke`: files, version, generated, rules, tests, smoke PASS; `verify: ok`. `git diff b6bbcea..HEAD --stat -- src/core/ scripts/` is empty. Registration happens in src/courses/index.js |
+| AC8 (advanced) | progress ok | Clicking a `?` tile changes nothing (body HTML length 18707 before and after, no sheet or dialog); unmet tiles are `<span role="img" aria-label="?">`, not buttons. The cards are due in step 4 |
+| AC11 (advanced) | progress ok | `kind.js`, `zukan.js`, `course.js` are in `FILES` (sw.js); `VERSION` is `kana-v7` vs main `kana-v6` (version check PASS). An offline reload of the Words tab after the service worker installed renders all 113 tiles with no errors: `shots/step3-light-zukan-offline.png` |
+| R1 | fail | AC6 not met, see finding 1 |
+| R2 | pass | `scripts/verify.sh --smoke` ends `verify: ok` |
+| R3 | pass | The kana course keeps its Learn tab, services, settings, kinds and exercises. Characters moves to a tab-only entry (src/courses/index.js). Smoke passes with `scripts/` unmodified, covering lessons, review, drill, chart, settings and offline |
+| R4 | pass | See AC9: no Latin text in the Words tab. The only English is the tab label "Words" in the nav. Tile aria-labels are kana |
+| R5 | pass | New CSS uses only `var(--line)`, `var(--surface)`, `var(--paper)`, `var(--muted)`, `var(--ink)`, `var(--on-ink)` (styles.css ずかん block); there are no literal colours. Dark mode shades inverted and readable: `shots/step3-dark-zukan.png`. Tiles show pictures only; no study kana is shown on this screen yet, so practice squares are not needed here (they are due on the cards in step 4) |
+| R6 | pass | The new course, kind and screen live in `src/courses/words/`; `git diff b6bbcea..HEAD -- src/core/` is empty |
+| R7 | pass (for what the step adds) | Met tiles are `<button>`s with kana aria-labels; Tab moves through met tiles and skips `?` spans, with a 3px gold `:focus-visible` outline (light rgb(201,138,12), dark rgb(244,191,69)): `shots/step3-dark-zukan-keyfocus.png`. The seq animation in tiles uses the step 2 rules, which are already gated on reduced motion. The Words tab label: see finding 1 |
+
+Findings
+
+1. AC6 says Words "has its own icon and an aria-label", and the plan entry repeats "with a Words icon and an aria-label". The Words nav button has no `aria-label` attribute. Its accessible name comes only from the visible text "Words", and the icon is `aria-hidden`. The button is built by `navBar()` in src/core/router.js:50-52, which outputs only `data-tab` and `aria-current`, and the tab object in src/courses/words/course.js:14 has no field the router would use for it. To see it: open the app, then `document.querySelector('nav.tabs [data-tab="words"]').getAttribute('aria-label')` returns `null`. The step needs either a way to add the attribute within AC10's limits on `src/core/`, or a spec change agreed with the user.
