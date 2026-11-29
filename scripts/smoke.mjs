@@ -1,0 +1,155 @@
+// Plays through the app at phone size, light and dark, then reloads it offline.
+//   node scripts/smoke.mjs [screenshot-folder]
+import { mkdirSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { ROOT, serve, launch, watch } from './browser.mjs';
+
+const shots = path.resolve(process.argv[2] || path.join(tmpdir(), 'kana-smoke'));
+const problems = [];
+
+/** Waits for finite animations, so screenshots and coordinates are stable. */
+const settle = (page) => page.evaluate(() => Promise.race([
+  Promise.all(document.getAnimations()
+    .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity) // looping ones never finish
+    .map((a) => a.finished.catch(() => {}))),
+  new Promise((ok) => setTimeout(ok, 4000)),
+]));
+
+async function shot(page, mode, name) {
+  await settle(page);
+  await page.screenshot({ path: path.join(shots, `${mode}-${name}.png`) });
+}
+
+/** Plays a lesson, review or drill to its finish screen. Returns the exercise types seen. */
+async function play(page, mode, session, { missOne = false } = {}) {
+  const seen = new Set();
+  let missed = false;
+  for (let i = 0; i < 80; i++) {
+    await page.waitForSelector('.screen.finish, .lesson .stage > *');
+    if (await page.$('.screen.finish')) return seen;
+    await settle(page);
+    const r = await page.evaluate((miss) => window.__smoke.solve(miss), missOne && !missed);
+    for (const points of r.strokes || []) {
+      await page.mouse.move(...points[0]);
+      await page.mouse.down();
+      for (const p of points.slice(1)) await page.mouse.move(...p);
+      await page.mouse.up();
+    }
+    if (r.type !== 'intro') {
+      await page.waitForSelector('.foot.ok, .foot.bad', { timeout: 5000 })
+        .catch(() => { throw new Error(`${session}: no verdict after the ${r.type} exercise`); });
+      const bad = await page.$('.foot.bad');
+      if (bad && !r.missed) throw new Error(`${session}: a right answer was marked wrong (${r.type})`);
+      if (!bad && r.missed) throw new Error(`${session}: a wrong answer was marked right (${r.type})`);
+    }
+    missed = missed || r.missed;
+    if (!seen.has(r.type)) {
+      seen.add(r.type);
+      await shot(page, mode, `${session}-${r.type}`);
+    }
+    await page.click('.foot .check');
+  }
+  throw new Error(`${session}: did not finish after 80 exercises`);
+}
+
+async function expectHeading(page, text) {
+  const got = await page.textContent('.screen.finish h1');
+  if (got.trim() !== text) throw new Error(`expected "${text}", got "${got.trim()}"`);
+}
+
+async function run(browser, server, mode) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    colorScheme: mode,
+    // Light runs the animations; dark runs the reduced-motion paths.
+    reducedMotion: mode === 'dark' ? 'reduce' : 'no-preference',
+    hasTouch: true,
+  });
+  await context.addInitScript({ path: path.join(ROOT, 'scripts', 'smoke_page.js') });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  watch(page, server.url, problems, mode);
+  const types = new Set();
+  const add = (seen) => seen.forEach((t) => types.add(t));
+
+  await page.goto(server.url);
+  await page.waitForSelector('.node.current');
+  await shot(page, mode, 'learn');
+
+  await page.click('.node.current');
+  await page.click('.sheet .btn.primary');
+  add(await play(page, mode, 'lesson'));
+  await expectHeading(page, 'Lesson complete');
+  await shot(page, mode, 'lesson-done');
+  await page.click('.screen.finish .btn.primary');
+
+  await page.click('[data-act="practice"]');
+  add(await play(page, mode, 'review', { missOne: true }));
+  await expectHeading(page, 'Review complete');
+  await shot(page, mode, 'review-done');
+  await page.click('.screen.finish .btn.primary');
+
+  await page.click('[data-act="drill"]');
+  await page.click('.sheet [data-q="all"]');
+  await page.click('.sheet [data-size="10"]');
+  await shot(page, mode, 'drill-picker');
+  await page.click('.sheet [data-act="start"]');
+  add(await play(page, mode, 'drill'));
+  await expectHeading(page, 'Drill complete');
+  await shot(page, mode, 'drill-done');
+  await page.click('[data-a="done"]');
+
+  for (const t of ['trace', 'match']) {
+    if (!types.has(t)) problems.push(`${mode}: the run never reached a ${t} exercise`);
+  }
+
+  await page.click('nav.tabs [data-tab="chart"]');
+  await shot(page, mode, 'chart');
+  await page.click('nav.tabs [data-tab="settings"]');
+  await shot(page, mode, 'settings');
+
+  return { context, page, types };
+}
+
+/** Takes the server away and checks the app still opens from the service worker. */
+async function offline(server, { context, page }) {
+  const sw = readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const listed = sw.match(/const FILES = \[([\s\S]*?)\]/)[1].match(/'[^']+'/g).map((f) => f.slice(1, -1));
+  await page.click('nav.tabs [data-tab="learn"]');
+  await page.waitForFunction(async () => {
+    await navigator.serviceWorker.ready;
+    return !!navigator.serviceWorker.controller;
+  });
+  await server.close();
+  await context.setOffline(true);
+  await page.reload();
+  await page.waitForSelector('.node');
+  const missing = await page.evaluate(async (files) => {
+    const hits = await Promise.all(files.map((f) => caches.match(new URL(f, document.baseURI).href)));
+    await document.fonts.ready;
+    return files.filter((f, i) => !hits[i]);
+  }, listed);
+  if (missing.length) problems.push(`offline: not cached: ${missing.join(', ')}`);
+  await shot(page, 'light', 'offline');
+}
+
+let server;
+let browser;
+try {
+  mkdirSync(shots, { recursive: true });
+  server = await serve();
+  browser = await launch();
+  const light = await run(browser, server, 'light');
+  const dark = await run(browser, server, 'dark');
+  await dark.context.close();
+  await offline(server, light);
+  if (!problems.length) console.log(`smoke ok: ${[...light.types].join(', ')}; offline reload; screenshots in ${shots}`);
+} catch (e) {
+  problems.push(e.message.split('\n')[0]);
+} finally {
+  await browser?.close();
+  await server?.close().catch(() => {});
+}
+for (const p of [...new Set(problems)]) console.log(p);
+process.exit(problems.length ? 1 : 0);

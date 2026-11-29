@@ -43,6 +43,10 @@ Pronunciation uses the device's built-in Japanese text-to-speech voice. iPhone, 
 
 Stored in `localStorage` on the device and nowhere else. Installed home-screen apps keep it; on iOS a plain Safari tab may lose it after weeks of not opening the site.
 
+## Developing
+
+Features are built with Claude Code: `/feature <what you want>`, approve the spec, review the pull request. Run `scripts/verify.sh` to check a change. Setup and details are in [docs/harness.md](docs/harness.md).
+
 ## Updating
 
 After changing any file, bump `VERSION` in `sw.js` (for example `kana-v2`). Otherwise installed copies keep serving the old cached files. If you add a file, add it to the `FILES` list there too.

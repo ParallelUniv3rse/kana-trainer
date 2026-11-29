@@ -41,7 +41,7 @@ src/
     path.js               the order of lessons, books and reviews on the words path
   data/kana.js            generated, unchanged
 tests.html                runs unit tests and content checks in the browser
-build/check_files.py      fails if a file under src/ is missing from FILES in sw.js
+scripts/check_files.py    fails if a served file is missing from FILES in sw.js
 ```
 
 ### The five extension points
@@ -96,7 +96,7 @@ The path is listed in `content/path.js` as an ordered list of node ids, generate
 - every word in a book exists, and no book has more than four words new at the point where it sits on the path
 - every exercise type used by a lesson builder is registered
 
-`build/check_files.py` checks `sw.js` against the files under `src/`, since forgetting a file there breaks offline use only on the phone, where it's hardest to notice.
+`scripts/check_files.py` checks `sw.js` against the served files, since forgetting a file there breaks offline use only on the phone, where it's hardest to notice.
 
 ### Progress and settings
 
@@ -120,11 +120,13 @@ Word records use the same spaced repetition as kana. XP, the daily goal and the 
 
 ## Steps
 
-Each step is one or more commits, ends with the app working, and is checked by running `tests.html` and clicking through the app in a phone-sized browser.
+Each step is one or more commits, ends with the app working, and is checked by `scripts/verify.sh --smoke` (see `docs/harness.md`).
+
+Steps 2–7 are each shipped as one `specs/NNN` feature. The first of those features adds `tests.html`, reporting through `window.testResults` as `docs/harness.md` describes; `scripts/run_tests.mjs` already picks it up. Step 1 has not been built, and the later steps rely on its layout.
 
 ### 1. Split the app into core and plug-ins
 
-No visible change. Move the helpers, router, runner and kana exercises out of `app.js` into the layout above, with the registries and the `ctx` contract. Add `tests.html` with the SRS and kana lesson tests, and `build/check_files.py`. Check that a kana lesson, review, drill, trace and match round still behave exactly as before.
+No visible change. Move the helpers, router, runner and kana exercises out of `app.js` into the layout above, with the registries and the `ctx` contract. Add `tests.html` with the SRS and kana lesson tests (`scripts/check_files.py` already exists). Check that a kana lesson, review, drill, trace and match round still behave exactly as before.
 
 ### 2. Words data, pictures and the ずかん
 
@@ -177,4 +179,4 @@ Content plus small additions: です/ます books, counters and かぞえて wit
 | A path node type | Register it in the course's node types |
 | A module | Add a course in `courses/`, list it in `courses/index.js` |
 
-Any new file under `src/` also goes into `FILES` in `sw.js`, and any change to a served file bumps `VERSION`. `build/check_files.py` catches the first.
+Any new file under `src/` also goes into `FILES` in `sw.js`, and any change to a served file bumps `VERSION`. `scripts/verify.sh` catches both.
