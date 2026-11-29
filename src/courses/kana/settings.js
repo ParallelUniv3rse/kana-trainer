@@ -42,7 +42,22 @@ export function settingsSection({ render }) {
   const credits = h(`<p class="credits muted">Stroke order data from <a href="https://kanjivg.tagaini.net" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Typeface: Noto Sans JP (SIL Open Font License).</p>`);
 
   offlineStatus().then((msg) => { const s = list.querySelector('.offline-status'); if (s) s.textContent = msg; });
+  storedVersion().then((v) => {
+    if (v && credits.isConnected) credits.after(h(`<p class="app-version muted">Version ${v}</p>`));
+  });
   return [list, credits];
+}
+
+// The name of the newest kana- cache on this device, which is the service worker's VERSION.
+async function storedVersion() {
+  if (!('serviceWorker' in navigator) || typeof caches === 'undefined') return null;
+  try {
+    const num = (k) => Number((k.match(/(\d+)$/) || [])[1] || 0);
+    const keys = (await caches.keys()).filter((k) => k.startsWith('kana-'));
+    return keys.sort((a, b) => num(b) - num(a))[0] || null;
+  } catch (e) {
+    return null;
+  }
 }
 
 async function offlineStatus() {

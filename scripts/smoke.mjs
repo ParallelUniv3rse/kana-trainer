@@ -7,6 +7,7 @@ import { ROOT, serve, launch, watch } from './browser.mjs';
 
 const shots = path.resolve(process.argv[2] || path.join(tmpdir(), 'kana-smoke'));
 const problems = [];
+const VERSION = readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/const VERSION = '([^']+)'/)[1];
 
 /** Waits for finite animations, so screenshots and coordinates are stable. */
 const settle = (page) => page.evaluate(() => Promise.race([
@@ -52,6 +53,38 @@ async function play(page, mode, session, { missOne = false } = {}) {
   }
   throw new Error(`${session}: did not finish after 80 exercises`);
 }
+
+/** Opens Settings and checks it names the stored version, as in sw.js. */
+async function expectVersion(page, when) {
+  await page.click('nav.tabs [data-tab="settings"]');
+  const want = `Version ${VERSION}`;
+  const line = await page.waitForSelector('.app-version', { timeout: 5000 }).catch(() => null);
+  const got = line && (await line.textContent()).trim();
+  if (got !== want) problems.push(`${when}: Settings should show "${want}", got ${got ? `"${got}"` : 'no version line'}`);
+}
+
+/**
+ * Runs an async check in the page every 100 ms until it returns true, or throws after `timeout` ms.
+ * Not waitForFunction: it takes the Promise an async function returns as truthy and stops at once.
+ */
+async function until(page, what, check, arg, timeout = 10000) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    const left = end - Date.now();
+    let timer;
+    const late = new Promise((ok) => { timer = setTimeout(ok, Math.max(left, 0), 'late'); });
+    const got = await Promise.race([page.evaluate(check, arg), late]).finally(() => clearTimeout(timer));
+    if (got === true) return;
+    if (got === 'late' || Date.now() >= end) throw new Error(`timed out after ${timeout} ms waiting for ${what}`);
+    await page.waitForTimeout(100);
+  }
+}
+
+/** Waits until the service worker is active and has stored this version's files. */
+const stored = (page, version = VERSION) => until(page, `the service worker to store cache "${version}"`, async (v) => {
+  await navigator.serviceWorker.ready;
+  return (await caches.keys()).includes(v);
+}, version);
 
 async function expectHeading(page, text) {
   const got = await page.textContent('.screen.finish h1');
@@ -106,7 +139,8 @@ async function run(browser, server, mode) {
 
   await page.click('nav.tabs [data-tab="chart"]');
   await shot(page, mode, 'chart');
-  await page.click('nav.tabs [data-tab="settings"]');
+  await stored(page);
+  await expectVersion(page, mode);
   await shot(page, mode, 'settings');
 
   return { context, page, types };
@@ -117,7 +151,7 @@ async function offline(server, { context, page }) {
   const sw = readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const listed = sw.match(/const FILES = \[([\s\S]*?)\]/)[1].match(/'[^']+'/g).map((f) => f.slice(1, -1));
   await page.click('nav.tabs [data-tab="learn"]');
-  await page.waitForFunction(async () => {
+  await until(page, 'the service worker to control the page', async () => {
     await navigator.serviceWorker.ready;
     return !!navigator.serviceWorker.controller;
   });
@@ -132,6 +166,7 @@ async function offline(server, { context, page }) {
   }, listed);
   if (missing.length) problems.push(`offline: not cached: ${missing.join(', ')}`);
   await shot(page, 'light', 'offline');
+  await expectVersion(page, 'offline');
 }
 
 let server;
