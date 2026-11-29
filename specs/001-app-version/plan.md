@@ -2,7 +2,7 @@
 
 Two steps: the feature is one line of Settings plus a check that keeps it working.
 
-- [ ] **1. Show the stored version under the credits in Settings**
+- [x] **1. Show the stored version under the credits in Settings**
   Files: src/app.js, src/styles.css (only if a style is needed), sw.js (bump VERSION)
   Criteria: 1, 2, 3, 5 (completes 1, 2, 3, 5)
   Notes: Read the version from the cache names on the device (`caches.keys()`, names starting `kana-`; if several, the highest number), not from a constant in app.js, so no second copy of the version exists in the code. Render it asynchronously after the Settings screen is built, like `offlineStatus()` does, as `<p class="... muted">Version kana-vN</p>` directly after the credits paragraph. With no service worker, no `caches`, or no `kana-` cache, add no line and throw nothing. Use existing CSS variables only. Bump VERSION in sw.js.
