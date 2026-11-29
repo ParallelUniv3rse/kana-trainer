@@ -1,6 +1,6 @@
 // Builds the queue of exercises for a lesson or practice session.
-import { ITEMS, UNITS } from './data/kana.js';
-import { strength, isLearned, isDue } from './srs.js';
+import { ITEMS, UNITS } from '../../data/kana.js';
+import { strength, isLearned, isDue } from '../../srs.js';
 
 // Characters people commonly mix up; used as wrong options first.
 const LOOKALIKES = [
