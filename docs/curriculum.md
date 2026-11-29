@@ -8,7 +8,8 @@ The plan for a new tab that teaches Japanese words and sentences the way Japanes
 |---|---|
 | Core activity | Picture books. Lessons and spaced repetition sit between books and practise the words a book uses. |
 | Meanings | Pictures only. A hidden "peek" setting, off by default, can show a one-word English gloss. |
-| Pictures | Emoji. Where no emoji fits, the word is marked ✏️ in the lists below and gets a simple SVG drawing. |
+| Pictures | Emoji, alone or arranged into scenes and comparisons. Where no emoji fits, a simple SVG drawing, marked *(drawing)* in the lists below. No two unrelated words share a picture (see Pictures). |
+| Explainers | まる・ばつ cards: ⭕ examples and ❌ non-examples, built only from words already known. No English. |
 | Rōmaji | Hidden by default, as in the kana track. |
 | Kana | Not gated. Words start from day one with kana always shown under the picture; reading grows alongside the kana track. |
 | Register | Casual speech (〜だよ, 〜た) in stages 0–2, as in real picture books. です/ます from stage 3. |
@@ -33,6 +34,30 @@ The plan for a new tab that teaches Japanese words and sentences the way Japanes
 **Saying a word aloud helps memory.** The production effect: words read aloud are remembered better than words read silently, and mouthing helps somewhat less.
 
 **There is an external target.** Level 0 Japanese graded readers use about 350 words, mostly です/ます, with controlled kanji. Finishing stage 3 should make those readable. Graded readers also give a rule for difficulty: five or more unknown words on a page is too hard.
+
+## Pictures
+
+Every picture points to one word. Two words share a picture only when one grows from the other (ワンワン and いぬ, テクテク and あるく), and then they are shown side by side, because the link is what's being taught. The build checks this rule so new words can't bring a clash back.
+
+| Kind | Used for | Example |
+|---|---|---|
+| Object | concrete things | りんご: 🍎 |
+| Scene | roles, relationships, greetings, positions | ともだち: 🧒 🧒 ⚽ in front of 🏫 |
+| Comparison | describing words, shown as a pair with one side highlighted | たかい: 🏢 next to 🏠, the tall one highlighted |
+| Cause and result | feelings and some verbs | うれしい: 🎁 then 😆 |
+| Drawing | anything no emoji can show | あたま |
+
+### まる・ばつ cards
+
+Some words can't be pinned down by one picture, because a picture shows people or things but not how they relate. For these, the word card has a まる・ばつ explainer, using the ⭕ and ❌ that Japanese children see on every test and quiz show. It shows examples and non-examples, using only pictures and words already known:
+
+| ともだち | |
+|---|---|
+| ⭕ | 🧒 🧒 ⚽ two children playing at school |
+| ❌ | 👩 👶 (that's おかあさん) |
+| ❌ | 👦 👶 at home (that's おにいちゃん) |
+
+Words with a まる・ばつ card in stages 0–1: ともだち, せんせい, おにいちゃん, おねえちゃん, おとこのこ, おんなのこ, ひと, わたし, ぼく, ありがとう, ごめんなさい, これ, それ, あれ, ここ, そこ, あそこ, and every describing-word pair. Relationship words are also introduced in a book whose story makes the relationship clear (ぼく の ともだち, in the people group). The English peek remains the last fallback.
 
 ## Stages
 
@@ -95,12 +120,12 @@ The list follows the first-30 study, minus character names, plus the sound words
 | Word | Picture | Grows into |
 |---|---|---|
 | はい | 🙋 | |
-| うん | 🙂 nodding ✏️ | |
+| うん | 🙂 nodding *(drawing)* | |
 | いや | 🙅 | |
 | どうぞ | 🤲 🍪 | |
-| ありがとう | 🙇 | |
+| ありがとう | 🎁 handed over, then 🙇 | |
 | バイバイ | 👋 | さようなら |
-| おはよう | 🌅 | |
+| おはよう | 👩 👋 🧒 at 🌅 | |
 | おやすみ | 🌙 😴 | |
 | いただきます | 🙏 🍚 | |
 | ごちそうさま | 🙏 🍽️ | |
@@ -117,28 +142,30 @@ Sixteen meaning groups, each with its own "things" book. "Grows from" names the 
 
 ### 1. People (かぞく と ひと)
 
+Most of this group is scenes, and every word in it has a まる・ばつ card. The group's book is ぼく の ともだち: a boy introduces his family at home, then his friends and teacher at school.
+
 | Word | Picture | Grows from |
 |---|---|---|
 | おかあさん | 👩 | ママ |
 | おとうさん | 👨 | パパ |
 | おばあちゃん | 👵 | ばあば |
 | おじいちゃん | 👴 | じいじ |
-| おねえちゃん | 👧 | |
-| おにいちゃん | 👦 | |
-| わたし | 🙋 | |
-| ぼく | 🙋‍♂️ | |
-| ともだち | 🧑‍🤝‍🧑 | |
-| せんせい | 🧑‍🏫 | |
-| ひと | 🧍 | |
-| おとこのこ | 👦 | |
-| おんなのこ | 👧 | |
+| おねえちゃん | 👨 👩 👧 👶 family, 👧 highlighted | |
+| おにいちゃん | 👨 👩 👦 👶 family, 👦 highlighted | |
+| わたし | 👧 pointing at herself *(drawing)* | |
+| ぼく | 👦 pointing at himself *(drawing)* | |
+| ともだち | 🧒 🧒 ⚽ in front of 🏫 | |
+| せんせい | 🧑‍🏫 in front of 🧒 🧒 🧒 | |
+| ひと | 🧍 among 🐕 🐈 🌳, 🧍 highlighted | |
+| おとこのこ | 👦 next to 👧, 👦 highlighted | |
+| おんなのこ | 👦 next to 👧, 👧 highlighted | |
 
 ### 2. Body (からだ)
 
 | Word | Picture | Grows from |
 |---|---|---|
 | かお | 🙂 | |
-| あたま | ✏️ | |
+| あたま | *(drawing)* | |
 | め | 👁️ | |
 | みみ | 👂 | |
 | はな | 👃 | |
@@ -147,7 +174,7 @@ Sixteen meaning groups, each with its own "things" book. "Grows from" names the 
 | て | ✋ | おてて |
 | ゆび | ☝️ | |
 | あし | 🦶 | あんよ |
-| おなか | ✏️ | |
+| おなか | *(drawing)* | |
 | かみ | 💇 | |
 
 ### 3. Animals (どうぶつ)
@@ -291,7 +318,7 @@ Sound and mimetic words, which Japanese mothers use far more with children than 
 | Word | Picture | Grows into |
 |---|---|---|
 | モグモグ | 😋 🍙 | たべる |
-| ゴクゴク | 🥛 | のむ |
+| ゴクゴク | 🥛 emptying, animated | のむ |
 | テクテク | 🚶 | あるく |
 | ピョン | 🐸 jumping | とぶ |
 | ゴシゴシ | 🧼 | あらう |
@@ -302,7 +329,7 @@ Sound and mimetic words, which Japanese mothers use far more with children than 
 | ニコニコ | 😊 | わらう |
 | エーンエーン | 😭 | なく |
 | パチパチ | 👏 | |
-| トントン | 🚪 knocking ✏️ | |
+| トントン | 🚪 knocking *(drawing)* | |
 | ドキドキ | 💓 | |
 
 ### 10. Colours (いろ)
@@ -317,7 +344,7 @@ Sound and mimetic words, which Japanese mothers use far more with children than 
 | くろ | ⚫ |
 | ちゃいろ | 🟤 |
 | オレンジ | 🟠 |
-| ピンク | 🌸 |
+| ピンク | pink circle *(drawing)* |
 
 ### 11. Numbers (かず)
 
@@ -328,19 +355,19 @@ Sound and mimetic words, which Japanese mothers use far more with children than 
 | Word | Picture | Grows from |
 |---|---|---|
 | これ | 👇 near | |
-| それ | 👉 middle ✏️ | |
-| あれ | 👉 far ✏️ | |
+| それ | 👉 middle *(drawing)* | |
+| あれ | 👉 far *(drawing)* | |
 | ここ | 📍 | こっち |
-| そこ | ✏️ | |
-| あそこ | ✏️ | あっち |
+| そこ | *(drawing)* | |
+| あそこ | *(drawing)* | あっち |
 | うえ | 🐱 on 📦 | |
 | した | 🐱 under 🪑 | |
 | なか | 🐱 in 📦 | |
 | そと | 🐱 outside 🏠 | |
-| まえ | ✏️ | |
-| うしろ | ✏️ | |
+| まえ | *(drawing)* | |
+| うしろ | *(drawing)* | |
 
-Most of this group needs scenes: one animal moved around one object. ✏️ marks scenes that need a drawn arrow or layout beyond emoji placement.
+Most of this group needs scenes: one animal moved around one object. *(drawing)* marks scenes that need a drawn arrow or layout beyond emoji placement.
 
 ### 13. Actions (うごき)
 
@@ -360,36 +387,36 @@ Most of this group needs scenes: one animal moved around one object. ✏️ mark
 | うたう | 🎤 | |
 | なく | 😭 | エーンエーン |
 | わらう | 😄 | ニコニコ |
-| すわる | 🪑 🧑 ✏️ | |
-| たつ | 🧍 | |
+| すわる | 🧍 then 🪑 🧑 sitting down *(drawing)* | |
+| たつ | 🪑 🧑 then 🧍 standing up *(drawing)* | |
 | あらう | 🧼 🙌 | ゴシゴシ |
 | かく | ✏️ 📝 | |
 | よむ | 📖 👀 | |
 | いく | 🚶 ➡️ 🏠 | バイバイ |
 | くる | 🏠 ⬅️ 🚶 | |
-| あける | 🚪 opening ✏️ | |
-| しめる | 🚪 closing ✏️ | |
+| あける | 🚪 opening *(drawing)* | |
+| しめる | 🚪 closing *(drawing)* | |
 | つくる | 🍳 | |
 
 ### 14. Describing words (ようす)
 
-Taught in pairs where a pair exists; the contrast does the work a picture can't do alone.
+Taught in pairs where a pair exists; the contrast does the work a picture can't do alone. Each pair is one comparison picture, with the word's side highlighted, so an adjective never borrows the picture of an animal or vehicle that is a word in its own right.
 
 | Word | Picture | Pair |
 |---|---|---|
-| おおきい | 🐘 large | ちいさい |
-| ちいさい | 🐭 small | おおきい |
-| ながい | 🐍 | みじかい |
-| みじかい | ✏️ short pencil ✏️ | ながい |
-| たかい | 🦒 | ひくい |
-| ひくい | 🐢 | たかい |
-| はやい | 🚄 | おそい |
-| おそい | 🐢 | はやい |
+| おおきい | 🐘 next to 🐭, 🐘 highlighted | ちいさい |
+| ちいさい | 🐘 next to 🐭, 🐭 highlighted | おおきい |
+| ながい | long and short ribbon, long highlighted *(drawing)* | みじかい |
+| みじかい | long and short ribbon, short highlighted *(drawing)* | ながい |
+| たかい | 🏢 next to 🏠, 🏢 highlighted | ひくい |
+| ひくい | 🏢 next to 🏠, 🏠 highlighted | たかい |
+| はやい | 🐌 and 🚄 racing, 🚄 highlighted | おそい |
+| おそい | 🐌 and 🚄 racing, 🐌 highlighted | はやい |
 | あつい | 🔥 🥵 | つめたい, さむい |
 | つめたい | 🧊 | あつい |
 | さむい | 🥶 | あつい |
-| あまい | 🍰 | からい |
-| からい | 🌶️ | あまい |
+| あまい | 🍯 🍬 🍰 together | からい |
+| からい | 🌶️ then 🔥 👄 | あまい |
 | おいしい | 😋 | (stage 0) |
 | きれい | ✨ 🌷 | |
 | かわいい | 🐰 🥰 | |
@@ -400,7 +427,7 @@ Taught in pairs where a pair exists; the contrast does the work a picture can't 
 
 | Word | Picture |
 |---|---|
-| うれしい | 😊 |
+| うれしい | 🎁 then 😆 |
 | たのしい | 🎈 😄 |
 | かなしい | 😢 |
 | おこる | 😠 |
@@ -412,17 +439,17 @@ Taught in pairs where a pair exists; the contrast does the work a picture can't 
 
 | Word | Picture | Grows from |
 |---|---|---|
-| こんにちは | ☀️ 👋 | |
-| こんばんは | 🌙 👋 | |
+| こんにちは | 🧑 👋 🧒 in daylight | |
+| こんばんは | 🧑 👋 🧒 under 🌙 | |
 | さようなら | 👋 | バイバイ |
-| ごめんなさい | 🙇 | |
+| ごめんなさい | 🍵 spilled, then 🙇 | |
 | いってきます | 🚪 🚶 ➡️ | |
 | いってらっしゃい | 👋 at 🚪 | |
 | ただいま | 🚶 ⬅️ 🏠 | |
 | おかえり | 🤗 | |
 | おめでとう | 🎉 | |
 | あさ | 🌅 | おはよう |
-| ひる | ☀️ | |
+| ひる | 🏙️ | |
 | よる | 🌃 | おやすみ |
 | はる | 🌸 | |
 | なつ | 🌻 | |
@@ -484,7 +511,7 @@ Pictographs (山, 川, 木, 日, 月, 目, 口, 人) are introduced with a morph
 
 A book is 4–10 pages. A page has:
 
-- a scene: one or more emoji placed and sized on the page (scale carries meaning: a small 👟 is a baby's shoe), or an SVG drawing where ✏️ is marked
+- a scene: one or more emoji placed and sized on the page (scale carries meaning: a small 👟 is a baby's shoe), or an SVG drawing where *(drawing)* is marked
 - one line of text in kana, with kanji only once they are taught
 - the line spoken by the device voice
 - tappable words: tapping speaks the word and shows its ずかん card
@@ -551,11 +578,11 @@ A cumulative folk tale in です/ます. Each page adds one more helper, so the 
 | Page | Scene | Text |
 |---|---|---|
 | 1 | 👴 🌱 | おじいさん が かぶ を うえました。 |
-| 2 | 🌱 into large ✏️ | かぶ は おおきく なりました。とても おおきく なりました。 |
-| 3 | 👴 ✏️ | おじいさん が ひっぱります。「うんとこしょ、どっこいしょ。」 |
-| 4 | ✏️ | でも、かぶ は ぬけません。 |
+| 2 | 🌱 grows into a huge turnip *(drawing)* | かぶ は おおきく なりました。とても おおきく なりました。 |
+| 3 | 👴 pulling the turnip *(drawing)* | おじいさん が ひっぱります。「うんとこしょ、どっこいしょ。」 |
+| 4 | the turnip stays put *(drawing)* | でも、かぶ は ぬけません。 |
 | 5 | 👴 👵 | おじいさん は おばあさん を よびました。 |
-| 6 | 👵 👴 ✏️ | 「うんとこしょ、どっこいしょ。」 でも、かぶ は ぬけません。 |
+| 6 | 👵 pulling 👴 pulling the turnip *(drawing)* | 「うんとこしょ、どっこいしょ。」 でも、かぶ は ぬけません。 |
 
 It continues with a grandchild, a dog, a cat and a mouse, and ends with ぬけた！
 
@@ -576,6 +603,7 @@ It continues with a grandchild, a dog, a cat and a mouse, and ends with ぬけ�
 | Sentence tiles | 2+ | Hear a sentence, put its word tiles in order. |
 | は・へ・を | 2 | Pick the right kana in a known sentence. |
 | Kanji | 2+ | Pictograph morph, then pick the kanji for a picture or word. Tracing optional, using the existing tracer. |
+| まる か ばつ か | 1+ | A picture and a word: is it ⭕ or ❌? Uses the same examples as the まる・ばつ cards. |
 | Story questions | 1+ | After a book: picture questions about what happened. |
 
 ## ずかん (picture encyclopedia)
@@ -598,7 +626,8 @@ The tab's second screen, and its version of the kana chart. It is a sticker book
 ## Implementation notes
 
 - Words, groups, books and links live in a new data module, alongside `src/data/kana.js`. Whether it is generated by a `build/` script or written by hand is decided at build time.
-- Each word records its id, kana, picture (emoji string or drawing id), group, stage and roots. Books reference word ids, so the unlock rule and the ずかん links come from the same data.
+- Each word records its id, kana, picture (emoji string, scene, comparison or drawing id), group, stage, roots and, where it has one, its まる・ばつ examples.
+- The data build fails if two words share a picture without one being a root of the other. Books reference word ids, so the unlock rule and the ずかん links come from the same data.
 - Emoji come from the system font and need no subsetting. Stick to Unicode 13 or earlier so older phones render them. Kanji introduced in stages 2–3 must be added to the font subset text in `build/build_data.py`, and their stroke files fetched from KanjiVG.
 - Spaced repetition reuses `src/srs.js`; word items get their own id prefix so they don't collide with kana ids.
 - New served files go into `FILES` in `sw.js`, with a `VERSION` bump.
