@@ -2,7 +2,7 @@
 
 Three steps. The split is a move of existing code, so the steps follow its seams: screens and routing first, then the lesson runner and exercises, then tests.html.
 
-- [ ] **1. Core helpers, registries, router and the kana course screens**
+- [x] **1. Core helpers, registries, router and the kana course screens**
   Files: `src/core/dom.js`, `src/core/registry.js`, `src/core/router.js`, `src/courses/index.js`, `src/courses/kana/course.js`, `src/courses/kana/chart.js`, `src/courses/kana/lesson.js` (moved from `src/lesson.js`), `src/courses/kana/nodes.js`, `src/app.js`, `sw.js`
   Criteria: 5, 6 (registry part), 10 (partly); advances 1
   Notes: `dom.js` takes `h`, `esc`, `ICON`, `reduced`, `vibrate` and `sheet` from app.js. `registry.js` exports `makeRegistry()` with `register`, `get`, `list`. The router owns the current tab and draws the nav from the registered courses' tabs plus Settings, in the order Learn, Characters, Settings with the same icons and labels, and the same markup and class names so the smoke run still finds everything. The kana course supplies the Learn screen (path, status bar, script switch, drill sheet) and the Characters screen. Path node types are a registry: the kana path's `lesson` and `review` nodes are registered types, each with a draw function and a start function. The lesson runner may stay in app.js for this step. `src/trace.js` stays where it is. Bump `VERSION` in sw.js and update `FILES` (remove `src/lesson.js`, add every new module). Run `scripts/verify.sh --smoke`; `scripts/` must stay unmodified.
