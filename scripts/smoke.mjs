@@ -63,11 +63,28 @@ async function expectVersion(page, when) {
   if (got !== want) problems.push(`${when}: Settings should show "${want}", got ${got ? `"${got}"` : 'no version line'}`);
 }
 
+/**
+ * Runs an async check in the page every 100 ms until it returns true, or throws after `timeout` ms.
+ * Not waitForFunction: it takes the Promise an async function returns as truthy and stops at once.
+ */
+async function until(page, what, check, arg, timeout = 10000) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    const left = end - Date.now();
+    let timer;
+    const late = new Promise((ok) => { timer = setTimeout(ok, Math.max(left, 0), 'late'); });
+    const got = await Promise.race([page.evaluate(check, arg), late]).finally(() => clearTimeout(timer));
+    if (got === true) return;
+    if (got === 'late' || Date.now() >= end) throw new Error(`timed out after ${timeout} ms waiting for ${what}`);
+    await page.waitForTimeout(100);
+  }
+}
+
 /** Waits until the service worker is active and has stored this version's files. */
-const stored = (page) => page.waitForFunction(async (v) => {
+const stored = (page, version = VERSION) => until(page, `the service worker to store cache "${version}"`, async (v) => {
   await navigator.serviceWorker.ready;
   return (await caches.keys()).includes(v);
-}, VERSION);
+}, version);
 
 async function expectHeading(page, text) {
   const got = await page.textContent('.screen.finish h1');
@@ -134,7 +151,7 @@ async function offline(server, { context, page }) {
   const sw = readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const listed = sw.match(/const FILES = \[([\s\S]*?)\]/)[1].match(/'[^']+'/g).map((f) => f.slice(1, -1));
   await page.click('nav.tabs [data-tab="learn"]');
-  await page.waitForFunction(async () => {
+  await until(page, 'the service worker to control the page', async () => {
     await navigator.serviceWorker.ready;
     return !!navigator.serviceWorker.controller;
   });
