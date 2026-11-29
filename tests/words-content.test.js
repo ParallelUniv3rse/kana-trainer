@@ -53,6 +53,15 @@ test('content: every まる・ばつ example uses only words in the content', ()
   eq(cards, [...people, 'ありがとう'].sort(), 'words with a card');
 });
 
+test('content: en glosses are one English word', () => {
+  // Hyphens only where the hyphenated form is itself one English word.
+  const hyphenated = ['bye-bye', 'clickety-clack', 'nee-naw', 'tidy-up'];
+  const bad = Object.values(WORDS)
+    .filter((w) => !/^[a-z]+(-[a-z]+)?$/i.test(w.en) || (w.en.includes('-') && !hyphenated.includes(w.en)))
+    .map((w) => `${w.kana}: ${w.en}`);
+  ok(!bad.length, show(bad));
+});
+
 test('content: refs, ids and links', () => {
   const pan = wordOf('w:パン');
   eq([pan.group, pan.stage], ['stage0', 0], 'パン lives in stage 0');
