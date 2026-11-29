@@ -33,8 +33,8 @@ Any failed item fails the whole evaluation.
 | R1 | Every acceptance criterion in scope is met, with evidence. A step is in scope only for the criteria its plan entry says it completes; `final` covers all of them |
 | R2 | `scripts/verify.sh` passes (with `--smoke` where step 1 calls for it) |
 | R3 | Kana-track behaviour is unchanged, unless the spec says otherwise |
-| R4 | Words tab: no English or rōmaji unless the matching setting is on; buttons stay in English |
-| R5 | Design is consistent: characters sit in the practice square with dashed guides (`gridSvg`), colours come from the CSS variables, dark mode works |
+| R4 | Words tab: words appear only as pictures and kana; no rōmaji or English gloss unless the matching setting is on. Prompts, buttons and settings are in English |
+| R5 | Design is consistent: characters and words shown for study sit in practice squares with dashed guides (`gridSvg`; running book text is exempt), colours come from the CSS variables, dark mode works |
 | R6 | Extension rule: a new exercise, picture kind or content file does not edit core/, unless the spec says it should |
 | R7 | Basic accessibility: icon buttons have labels, keyboard focus works and shows, reduced motion is respected |
 

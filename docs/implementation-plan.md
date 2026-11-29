@@ -113,46 +113,26 @@ Word records use the same spaced repetition as kana. XP, the daily goal and the 
 | Topic | Decision |
 |---|---|
 | Buttons | English in both tabs (Check, Continue, Quit), as in the kana tab today |
-| Exercise prompts | Simple Japanese with an icon (どれ？, なあに？) in the Words tab |
+| Exercise prompts | English ("Which one do you hear?", "What is this?"). The words themselves appear only as pictures and kana |
 | Settings | English |
 | XP, daily goal, streak | Shared across both tabs |
 | Hearts | Word lessons and reviews use hearts like kana lessons; books have none |
 
 ## Steps
 
-Each step is one or more commits, ends with the app working, and is checked by `scripts/verify.sh --smoke` (see `docs/harness.md`).
+Each step is one feature in `specs/`, built and shipped with the skills in `docs/harness.md`: the spec is approved, `plan` writes its steps, `build` runs a fresh generator and evaluator per step, and `ship-feature` opens a pull request. Every step leaves the app working and passes `scripts/verify.sh --smoke`.
 
-Steps 2–7 are each shipped as one `specs/NNN` feature. The first of those features adds `tests.html`, reporting through `window.testResults` as `docs/harness.md` describes; `scripts/run_tests.mjs` already picks it up. Step 1 has not been built, and the later steps rely on its layout.
+| Step | Feature | Status |
+|---|---|---|
+| 1. Split the app into core and plug-ins, add tests.html | [specs/002-core-plugins](../specs/002-core-plugins/spec.md) | spec approved |
+| 2. Words content (stage 0, groups 1–4), pictures, the ずかん | [specs/003-words-zukan](../specs/003-words-zukan/spec.md) | spec approved |
+| 3. Word lessons, seven exercises, say it, word settings | [specs/004-word-lessons](../specs/004-word-lessons/spec.md) | spec approved |
+| 4. The picture-book reader and six books | [specs/005-picture-books](../specs/005-picture-books/spec.md) | spec approved |
+| 5. The rest of stage 1 | not yet specced | |
+| 6. Stage 2: sentences and kanji | not yet specced | |
+| 7. Stage 3: stories | not yet specced | |
 
-### 1. Split the app into core and plug-ins
-
-No visible change. Move the helpers, router, runner and kana exercises out of `app.js` into the layout above, with the registries and the `ctx` contract. Add `tests.html` with the SRS and kana lesson tests (`scripts/check_files.py` already exists). Check that a kana lesson, review, drill, trace and match round still behave exactly as before.
-
-### 2. Words data, pictures and the ずかん
-
-- the content files for stage 0 and the first four stage 1 groups (people, body, animals, food), with the rest added in step 5
-- `picture.js` with all five picture kinds; drawings start as labelled placeholders
-- the Words tab with an empty path and the ずかん screen: tiles by group, "?" for words not met, a word card with picture, kana, voice, roots, branches and まる・ばつ examples
-- the content checks in `tests.html`
-
-### 3. Word lessons and exercises
-
-- `courses/words/lesson.js`: lessons introduce 3–5 words, practise them, and mix in known ones, like kana lessons
-- exercises: new word card with say it, listen and pick, これ なあに？, かるた, baby word to word, pairs, まる か ばつ か
-- the word item kind and its verdicts, with no rōmaji or English by default
-- word settings in Settings, including the English peek and Quiet
-- lesson and review nodes on the words path
-
-After this step the words track is usable: stage 0 and four groups as lessons.
-
-### 4. The picture-book reader
-
-- `book.js`: pages, tap a word to hear it and open its card, the three reading modes, picture questions at the end
-- book nodes on the path, the four-new-words unlock rule, the pre-book mini lesson for those words
-- rereading a book counts as review for its words
-- the stage 0 books and one book per included group
-
-This is the first build we discussed: stage 0 and four groups with books, the ずかん and the まる・ばつ cards.
+Steps 1–4 make the first build: stage 0 and four groups with lessons, books, the ずかん and the まる・ばつ cards. They are built in order, each on a branch that starts from the previous one. Steps 5–7 get their specs once the first build has been used, since what it shows will change them. Their outlines:
 
 ### 5. The rest of stage 1
 
