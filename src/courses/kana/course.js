@@ -1,5 +1,5 @@
 // The kana course: the Learn tab (path, status bar, script switch, drill sheet),
-// the Characters tab and its part of Settings.
+// the Characters tab, its part of Settings, its exercises and its item kind.
 import { ITEMS, UNITS } from '../../data/kana.js';
 import * as store from '../../store.js';
 import { isLearned } from '../../srs.js';
@@ -9,6 +9,9 @@ import { nodeTypes, nodeTypeOf } from './nodes.js';
 import { chartScreen } from './chart.js';
 import { settingsSection } from './settings.js';
 import { scriptSwitch } from './ui.js';
+import exercises from './exercises/index.js';
+import kind from './kind.js';
+import { startLesson, startPractice, startDrill } from './sessions.js';
 
 export default {
   id: 'kana',
@@ -17,6 +20,9 @@ export default {
     { id: 'chart', label: 'Characters', icon: ICON.chart, screen: chartScreen },
   ],
   nodeTypes,
+  exercises,
+  kinds: [kind],
+  services: { startLesson, startPractice, startDrill },
   settings: settingsSection,
 };
 

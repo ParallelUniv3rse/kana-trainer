@@ -12,14 +12,20 @@ let fullScreen = null;
 
 export const addCourse = (course) => courses.register(course);
 export const currentTab = () => tab;
+/** The element every screen is drawn into. */
+export const rootEl = () => root;
 
 /** Show `draw` instead of the tabs on every render, or go back to the tabs with null. */
 export function setFullScreen(draw) { fullScreen = draw; }
 
-/** `services` is handed to every screen and node: say, startLesson, startPractice, startDrill. */
+/**
+ * `env` is handed to every screen and node: the `services` given here (say),
+ * each course's own `services` (the kana course's startLesson, startPractice,
+ * startDrill) and render.
+ */
 export function start(el, services) {
   root = el;
-  env = { ...services, render };
+  env = Object.assign({}, services, ...courses.list().map((c) => c.services), { render });
   tab = tabs()[0].id;
   render();
   return env;
