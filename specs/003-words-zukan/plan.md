@@ -7,7 +7,7 @@
 
 - [ ] **2. Picture renderer with a kind registry**
   Files: `src/courses/words/picture.js`, `src/styles.css`, `tests/picture.test.js`, `tests.html`, `sw.js`
-  Criteria: completes 5; advances 4
+  Criteria: advances 4, 5 (the card screenshots for both come in step 4)
   Notes: `picture.js` keeps a registry of kinds (`emoji`, `scene` with optional highlight, `compare` with one side highlighted, `seq` showing A then B, animated unless reduced motion, `draw` from `drawings.js`) built with `makeRegistry` from `src/core/registry.js`; each kind is one object, so adding a kind touches no other kind and nothing in `src/core/`. A missing or placeholder drawing renders as a dashed square with a pencil icon (SVG), never English text. Colours only from the CSS variables in `src/styles.css`, working in dark mode. Emoji get `role="img"` with no English label (an empty or kana `aria-label` is fine). tests.html test "picture kinds" renders one spec of each kind into the DOM and checks the expected elements.
 
 - [ ] **3. Words course, tab and the ずかん grid**
@@ -17,5 +17,5 @@
 
 - [ ] **4. Word cards**
   Files: `src/courses/words/zukan.js` (or `card.js`), `src/styles.css`, `sw.js`
-  Criteria: completes 4, 8, 9, 11
+  Criteria: completes 4, 5, 8, 9, 11
   Notes: tapping a met tile opens a sheet (reuse `sheet` from `src/core/dom.js`) with the picture, the kana with each character in a practice square with dashed guides (`gridSvg` from `src/trace.js`), a play button (aria-label in English, speaks the kana through the course's `say`), the word it grows from and the words that grow from it as tappable chips that open that word's card (a chip for a word not yet met may show "?" and do nothing), and the まる・ばつ examples (⭕/❌ with pictures and kana) when the word has them. A "?" tile does nothing. Keyboard: tiles and chips are buttons and focusable. Make sure the ずかん works after an offline reload. Run `scripts/verify.sh --smoke`.
