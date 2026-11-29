@@ -73,3 +73,33 @@ In scope: AC3, AC4, AC6, AC8, AC9, AC10 (completed by this step).
 Findings
 
 None.
+
+## Final, round 1 — PASS
+
+Range: `2165042..eec49d1` (merge-base origin/main..HEAD)
+
+All criteria re-checked from scratch. Comparisons against main use a detached worktree of `2165042` in the scratchpad (removed afterwards).
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC1 | pass | `ls src/core` → `dom.js kinds.js registry.js router.js runner.js`; `wc -l src/app.js` → 19. `src/app.js:2-19` only imports, registers each course (tabs, exercises, kinds) and starts the router and service worker |
+| AC2 | pass | `grep -rnE "'(intro\|pick-reading\|pick-char\|listen\|type\|trace\|match)'" src/core/` prints nothing (rc=1; run with `-r` since the spec's form errors on a directory). Dispatch is `exercises.get(ex.type)` (`src/core/runner.js:205-207`) |
+| AC3 | pass | tests.html "kana exercises registered" passes (`node scripts/run_tests.mjs` → `20 tests passed`); seven files in `src/courses/kana/exercises/`, each `export default { type, render(ex, ctx) }`; ctx is stage, answer, mark, setFoot, next, say, settings, item (`src/core/runner.js:184-196`). `grep -rn import src/courses/kana/exercises/` shows only `core/dom.js`, `trace.js`, `../ui.js`, `../lesson.js`; no exercise or `ui.js` imports `core/runner.js` (`soundButton` takes `say` as a parameter, `ui.js:55`) |
+| AC4 | pass | "item kind for h:あ" and "item kind for k:ア" pass (`tests/kinds.test.js:8-27`). The literals match main's `src/app.js:598-599` (verdict), `:823,864` (chip) and `:591` (speech of `item.kana`); lookup by prefix in `src/core/kinds.js:13-19` |
+| AC5 | pass | `src/courses/index.js` registers `[kana]`. The 45 smoke shots from HEAD and from main (`scripts/verify.sh --smoke --shots` in both trees) are byte-identical (`cmp`), including learn, chart and settings in light and dark. shots/light-learn.png, shots/dark-learn.png, shots/light-chart.png, shots/dark-chart.png, shots/light-settings.png, shots/dark-settings.png |
+| AC6 | pass | "kana node types" passes (`tests/registry.test.js:46-60`); `src/courses/kana/nodes.js` registers `lesson` and `review`; light-learn.png identical to main (AC5) |
+| AC7 | pass | `scripts/verify.sh --smoke` → smoke PASS, `verify: ok`; `git diff origin/main -- scripts/` and `git diff 2165042 -- scripts/` are empty |
+| AC8 | pass | Own Playwright script seeds `kana.progress.v1` (4 finished lessons, 8 learned items, 135 XP, 25 XP today, 4-day streak) and reloads, light and dark. Output: `status: 4 day streak 25 / 20 XP`; nodes あいう, えお, Vowels review, かきく `done … completed`, けこ `current`, rest locked; stored XP still 135; no console or page errors. Same script on main: identical text output and byte-identical screenshots. shots/light-learn-seeded.png, shots/dark-learn-seeded.png, shots/light-learn-seeded-path.png, shots/dark-learn-seeded-path.png |
+| AC9 | pass | `tests.html` reports via `window.testResults` (`tests/harness.js`); `node scripts/run_tests.mjs` → `20 tests passed` (≥15): SRS grading and intervals (6, `tests/srs.test.js`), lesson/review/drill builders under seeded `Math.random` (`tests/lesson.test.js`), registry (`tests/registry.test.js`), item kinds (`tests/kinds.test.js`) |
+| AC10 | pass | all 22 files under `src/core` and `src/courses` appear in `sw.js` FILES (grep loop, none missing); `VERSION` kana-v5 → kana-v6; tests.html and tests/ not in FILES; verify `PASS files`, `PASS version`, smoke PASS including the offline reload. shots/light-offline.png |
+| R1 | pass | AC1–AC10 met, rows above |
+| R2 | pass | `scripts/verify.sh --smoke --shots <tmp>`: files, version, generated, rules, tests, smoke PASS; `verify: ok` |
+| R3 | pass | all 45 smoke shots (every exercise type; lesson, review and drill flows and finish screens; light and dark) byte-identical to main; seeded-progress run identical to main (AC8); `scripts/` unchanged. Trace and match call `ctx.mark` then `ctx.answer(true)`; `mark` ORs the missed flag (`runner.js:56-59`, same as main `app.js:485-488`), so scheduling is unchanged |
+| R4 | n/a | no Words tab; the diff touches the kana track, core, tests and docs only |
+| R5 | pass | `src/styles.css` and `index.html` unchanged; no colour literals in `src/core` or `src/courses` (grep for hex/rgb/hsl empty); intro character sits in the dashed practice square (shots/light-lesson-intro.png, shots/dark-lesson-intro.png); dark screens identical to main (shots/dark-learn.png, shots/dark-settings.png) |
+| R6 | n/a | the spec makes this the feature that creates and may edit `src/core/` |
+| R7 | pass | aria-labels: 11 in main's app.js, 11 across `src/core` and `src/courses` (quit, progress, hearts `runner.js:64-66`, nav `router.js:50`, Play sound `ui.js:57`). Keyboard: own script tabs to the Characters nav button, Enter opens the Characters screen; gold focus ring visible and identical to main in both modes (shots/light-focus-nav.png, shots/dark-focus-nav.png). Focus moves to the foot button after an answer (`runner.js:176`, reached by trace and match through `ctx.answer`) and to the first button on finish screens (`runner.js:221`). Reduced motion: `reduced()` gates the stage animation (`runner.js:208`), the single use in main |
+
+Findings
+
+None.
