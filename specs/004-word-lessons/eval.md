@@ -143,3 +143,24 @@ Step 4 completes AC8. New helpers in `src/courses/words/card.js` (`romajiHtml`, 
 
 Findings
 None.
+
+## Step 5, round 1 — PASS
+
+Range: `bd79d37..HEAD` (8641cb1)
+
+Step 5 completes AC12 and AC13. The diff touches only `scripts/smoke.mjs`, `scripts/smoke_page.js` and `docs/harness.md`; no served file changed. I ran `scripts/verify.sh --smoke` and compared its kana screenshots with a smoke run of `bd79d37` (a `git archive` copy in scratchpad `ev5/base`). The smoke run only plays the first word lesson, which has no baby word to word exercise. So a Playwright script (scratchpad `ev5/solve.mjs`) loaded `smoke_page.js`, seeded stage 0 as known, and built every word lesson on the path. It ran four exercises of each answerable type through the real runner and called `__smoke.solve` once for a right answer and once for a miss, in light and dark.
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC12 | pass | `scripts/verify.sh --smoke` ends `PASS smoke`, `verify: ok`. In light and dark, the run opens the Words tab, plays the first word lesson to "Lesson complete" (`expectHeading`, scripts/smoke.mjs) and gets one wrong verdict: shots/light-words-done-s5.png (92% accuracy), shots/dark-words-done-s5.png, shots/dark-words-verdict-bad-s5.png. The smoke run saved word screenshots for new-word, say-it, listen-pick, what-is-this, karuta, maru-batsu and pairs. `ev5/solve.mjs` covers all seven types. what-is-this, karuta, listen-pick, maru-batsu and baby-word each got 8 of 8 verdicts as intended (`ok` for a right answer, `bad` for a miss) in light and dark, with no throws, page errors or console errors. Pairs always answers right, as its comment says, and got `ok`. Baby word to word solved with a miss: shots/light-words-baby-word-smoke-s5.png. Kana part unchanged: the 45 kana screenshots from the head run and the `bd79d37` run have the same names and are byte-identical (`cmp` found no difference). The base run reports the same kana types (`intro, pick-reading, trace, type, pick-char, listen, match`) |
+| AC13 | pass | `files` and `version` checks PASS. `VERSION` is `kana-v13` in sw.js and `kana-v6` on origin/main. After the offline reload, the smoke run plays the next word lesson to "Lesson complete": shots/light-offline-words-done-s5.png. The run's offline check found every `FILES` entry cached |
+| R1 | pass | AC12 and AC13 met, see above |
+| R2 | pass | `scripts/verify.sh --smoke --shots …`: files, version, generated, rules, tests, smoke all PASS; `verify: ok` |
+| R3 | pass | The kana screenshots of the head and base smoke runs are byte-identical (AC12 row). No file under `src/` is in the diff |
+| R4 | n/a | No app file changed (the diff is scripts and docs only). The words screens are therefore unchanged since step 4, which passed R4 |
+| R5 | n/a | No app file or style changed. The smoke dark run's word screenshots still show practice squares and readable dark colours: shots/dark-words-verdict-bad-s5.png |
+| R6 | pass | `git diff 1e763de -- src/core/ \| wc -l` prints `0` |
+| R7 | n/a | No UI, control or animation changed. The diff is test scripts and docs |
+
+Findings
+None.

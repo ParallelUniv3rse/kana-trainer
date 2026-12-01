@@ -22,7 +22,7 @@ This feature stacks on `feature/003-words-zukan`. Its base for criterion 3 (`git
   Criteria: completes 8
   Notes: with Rōmaji on, rōmaji appears under the kana on the new word card, the ずかん card and verdicts (a kana-to-rōmaji helper may reuse `ITEMS` from `src/data/kana.js`; handle long vowel ー and small っ/ゃ/ゅ/ょ). With English peek on, the new word card and the ずかん card show a "Peek" button that reveals the word's `en` gloss; with it off there is no Peek button and no gloss anywhere. With Say it off, no say-it step (already from step 2; confirm).
 
-- [ ] **5. Smoke run plays a word lesson; offline**
+- [x] **5. Smoke run plays a word lesson; offline**
   Files: `scripts/smoke_page.js`, `scripts/smoke.mjs`, `docs/harness.md` (the smoke table row), `sw.js`
   Criteria: completes 12, 13
   Notes: `scripts/smoke_page.js` learns to answer every word exercise type. `scripts/smoke.mjs` additionally opens the Words tab, starts the first word lesson and plays it to the finish screen in light and dark with one wrong answer, saving screenshots; the kana part of the smoke run must behave exactly as before (same sessions, same screenshot names). Check a word lesson still starts and finishes after the offline reload. Every new file in `FILES`; `VERSION` differs from main. Run `scripts/verify.sh --smoke`.
