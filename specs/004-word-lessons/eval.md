@@ -21,3 +21,31 @@ Step 1 completes AC7 and advances AC5 and AC8. Only AC7 is graded as complete; t
 
 Findings
 None.
+
+## Step 2, round 1 — FAIL
+
+Range: `4fbe238..HEAD` (94a564f)
+
+Step 2 completes AC1, AC6, AC9, AC10 and AC11, and advances AC2, AC3, AC4 and AC5. The smoke run does not visit the Words tab yet (that comes in step 5), so the word screens were checked with a Playwright script (scratchpad `pw/check.mjs`). It uses a stand-in Japanese voice that records what it says, and it follows `ex.item` by wrapping the registered exercises' `render`.
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC1 | pass | The Words tab opens on a Path / Zukan switch (`Path:true, Zukan:false`). The choice is kept in `ui.wordsView`: after a reload with Zukan chosen, Zukan stays selected. Sections appear in content order `stage0, people, body, animals, food`, and each one ends with a review node. On a fresh start, only the first node is current and every other node is locked. After finishing lesson 1 the nodes read `done, current, locked, locked`. With Unlock all on, the locked count is 0. Nodes use the kana `.node` practice square (computed background-image is the centre-guide gradient). Screenshots: shots/light-words-path.png, shots/dark-words-path.png, shots/dark-words-path-full.png, shots/light-words-path-after.png. Test "words path: stage 0 then the groups, lessons of 3–5 new words, each group ends with a review" |
+| AC6 | pass | After each new word card the prompt reads `Say it` with the button `I said it`. The word is spoken when the step opens. Pressing the button speaks it again, disables the button and then moves on. Hearts stay at 5 (shots/light-words-sayit.png). With Quiet on, the prompt is `Mouth it`, nothing is spoken on the new word card or before the button (spoken count 0), and pressing the button speaks `いないいないばあ` (shots/light-words-sayit-quiet.png). With Say it off, the queue is `new-word,what-is-this,…,listen-pick…` with no say-it step. say-it.js never calls `ctx.answer` |
+| AC9 | pass | Lesson `words:stage0:1` played with one wrong answer. Before: no progress. After: `xp 10`, `days {"2026-12-01":10}`, `streak {count:1}`, `done {"words:stage0:1":true}`, and the five `w:` records graded through `applySession`. Screenshot of the finish screen: shots/light-words-finish.png (its layout is the subject of finding 1). The due-word review graded `w:ママ, w:パパ, w:いぬ, w:ねこ` from box 2 to box 3 and left `h:あ` at 2 |
+| AC10 | pass | A word lesson starts with 5 hearts. Answering wrong every time ends on the core `Out of hearts` screen, and `done` stays `{}`: shots/light-words-out-of-hearts.png |
+| AC11 | pass | With due `w:` records and one due `h:あ` seeded, the Words path shows "4 words ready for review" and a Review now button above the path. The kana record is not counted. The review runs to `Review complete`: shots/light-words-review-due.png, shots/dark-words-review-due.png. Test "word review builder: a group review and due words" |
+| AC2 (advanced) | in progress | The four exercise types so far are registered (test "word exercises registered"). Screenshots: shots/light-words-new-word.png, shots/light-words-sayit.png, shots/light-words-what-is-this.png, shots/light-words-listen-pick.png |
+| AC3 (advanced) | in progress | `git diff 1e763de --stat -- src/core/` is empty |
+| AC4 (advanced) | in progress | Prompts are `New word`, `Say it`, `What is this?` and `Which one do you hear?`, and the buttons are `Check`, `Continue`, `I said it` and `Play`. A text scan of every exercise stage, leaving out prompts and kbd, found Latin text only in the `Play` button. Verdict text holds no Latin beyond the praise or correction word |
+| AC5 (advanced) | in progress | The right and wrong verdicts show the picture and the kana in `.word-sq` squares, one `gridSvg` per character (8 for いないいないばあ, 4 for ワンワン), and speak the word: shots/light-words-verdict-ok.png, shots/light-words-verdict-bad.png, shots/dark-words-verdict-bad.png |
+| R1 | pass | AC1, AC6, AC9, AC10 and AC11 are met, see above |
+| R2 | pass | `scripts/verify.sh --smoke --shots …`: files, version, generated, rules, tests and smoke all PASS; `verify: ok` |
+| R3 | pass | The smoke kana sessions pass unchanged. The store only gains `ui.wordsView`. After a word lesson, the kana Learn screen still reads "Already know some kana?", so word records do not count as kana |
+| R4 | pass | See AC4. Group titles are kana, and the sheet and banner text is English |
+| R5 | fail | Finding 1 |
+| R6 | pass | Exercises, node types and services come in through the words course object (src/courses/words/course.js). `git diff 1e763de -- src/core/` is empty |
+| R7 | pass | Node buttons have aria-labels (`Lesson: いないいないばあ ワンワン …`, `, locked`). The sound button has `aria-label="Play sound"`. The switch is a pair of text buttons. Tab onto the current node gives `:focus-visible` true with a solid outline, and Enter opens the lesson sheet. The new CSS adds no animation, and the global reduced-motion rule covers the stage transition |
+
+Findings
+1. The word lesson's finish screen breaks words apart. Under "Characters practised", each word sits in the core `.cells.mini` cell, which is sized for a single kana. The kana wrap two characters to a line (いな / いい / ない / ばあ, ニャ / ンニ / ャン), the cells grow to uneven heights, and the いないいないばあ picture is nearly invisible. Everywhere else, words are shown whole or in practice squares, so this screen does not match the rest of the design. Play any word lesson to the end to see it: shots/light-words-finish.png. Fixing this only needs a change on the words side (the word kind's `chip` or words CSS), not in core.
