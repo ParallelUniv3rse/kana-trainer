@@ -22,9 +22,16 @@ async function shot(page, mode, name) {
   await page.screenshot({ path: path.join(shots, `${mode}-${name}.png`) });
 }
 
-/** Plays a lesson, review or drill to its finish screen. Returns the exercise types seen. */
-async function play(page, mode, session, { missOne = false } = {}) {
+// Exercises that only move on: no answer, no verdict.
+const NO_VERDICT = new Set(['intro', 'new-word', 'say-it']);
+
+/**
+ * Plays a lesson, review or drill to its finish screen. Returns the exercise types seen.
+ * `verdicts`: also screenshot the first right and the first wrong verdict.
+ */
+async function play(page, mode, session, { missOne = false, verdicts = false } = {}) {
   const seen = new Set();
+  const shotVerdicts = new Set();
   let missed = false;
   for (let i = 0; i < 80; i++) {
     await page.waitForSelector('.screen.finish, .lesson .stage > *');
@@ -37,19 +44,31 @@ async function play(page, mode, session, { missOne = false } = {}) {
       for (const p of points.slice(1)) await page.mouse.move(...p);
       await page.mouse.up();
     }
-    if (r.type !== 'intro') {
+    if (!NO_VERDICT.has(r.type)) {
       await page.waitForSelector('.foot.ok, .foot.bad', { timeout: 5000 })
         .catch(() => { throw new Error(`${session}: no verdict after the ${r.type} exercise`); });
       const bad = await page.$('.foot.bad');
       if (bad && !r.missed) throw new Error(`${session}: a right answer was marked wrong (${r.type})`);
       if (!bad && r.missed) throw new Error(`${session}: a wrong answer was marked right (${r.type})`);
+      const v = bad ? 'verdict-bad' : 'verdict-ok';
+      if (verdicts && !shotVerdicts.has(v)) {
+        shotVerdicts.add(v);
+        await shot(page, mode, `${session}-${v}`);
+      }
     }
     missed = missed || r.missed;
     if (!seen.has(r.type)) {
       seen.add(r.type);
       await shot(page, mode, `${session}-${r.type}`);
     }
-    await page.click('.foot .check');
+    if (r.type === 'say-it') {
+      // "I said it" replays the word and moves on a moment later.
+      await page.evaluate(() => document.querySelectorAll('.lesson .stage > *').forEach((e) => e.setAttribute('data-smoke-old', '')));
+      await page.click('.foot .check');
+      await page.waitForSelector('.screen.finish, .lesson .stage > :not([data-smoke-old])');
+    } else {
+      await page.click('.foot .check');
+    }
   }
   throw new Error(`${session}: did not finish after 80 exercises`);
 }
@@ -142,8 +161,27 @@ async function run(browser, server, mode) {
   await stored(page);
   await expectVersion(page, mode);
   await shot(page, mode, 'settings');
+  await page.evaluate(() => document.querySelector('.settings-head')?.scrollIntoView({ block: 'start' }));
+  await shot(page, mode, 'settings-words');
+
+  // After the kana part, so its seeded sessions are the same as before.
+  add(await playWords(page, mode, 'words', { missOne: true, verdicts: true }));
+  await shot(page, mode, 'words-done');
+  await page.click('.screen.finish .btn.primary');
 
   return { context, page, types };
+}
+
+/** Opens the Words path, starts its current lesson and plays it to the finish screen. */
+async function playWords(page, mode, session, opts) {
+  await page.click('nav.tabs [data-tab="words"]');
+  await page.waitForSelector('.word-node.current');
+  await shot(page, mode, `${session}-path`);
+  await page.click('.word-node.current');
+  await page.click('.sheet [data-act="start"]');
+  const seen = await play(page, mode, session, opts);
+  await expectHeading(page, 'Lesson complete');
+  return seen;
 }
 
 /** Takes the server away and checks the app still opens from the service worker. */
@@ -167,6 +205,8 @@ async function offline(server, { context, page }) {
   if (missing.length) problems.push(`offline: not cached: ${missing.join(', ')}`);
   await shot(page, 'light', 'offline');
   await expectVersion(page, 'offline');
+  await playWords(page, 'light', 'offline-words');
+  await shot(page, 'light', 'offline-words-done');
 }
 
 let server;

@@ -41,7 +41,7 @@ scripts/verify.sh --smoke --shots /tmp/shots
 | generated | a generated file changed and its build/ script didn't |
 | rules | a URL to another origin, package.json or node_modules, or an absolute path like `/src` |
 | tests | a test in tests.html fails (skipped until the file exists) |
-| smoke | a kana lesson, review, drill, trace or match round breaks, light or dark; a console error; the app doesn't reload offline |
+| smoke | a kana lesson, review, drill, trace or match round breaks, or the first word lesson (one wrong answer) doesn't reach its finish screen, light or dark; a console error; the app doesn't reload offline, or a word lesson doesn't play after the offline reload |
 
 "Served" means `src/`, `icons/` and web files in the repo root, except `tests.html` (see `scripts/served.py`). Test modules that the app doesn't load belong in `tests/`.
 
@@ -57,7 +57,7 @@ window.testResults = { passed: 12, failed: 1, failures: [{ name: 'srs intervals'
 
 ### Smoke run
 
-`scripts/smoke_page.js` answers the exercises from inside the page. It gives the app a stand-in Japanese voice so listening exercises always appear, and seeds `Math.random`. A new kana exercise type, or a renamed screen element, needs a matching change there.
+`scripts/smoke_page.js` answers the exercises from inside the page. It gives the app a stand-in Japanese voice so listening exercises always appear, and seeds `Math.random`. A new kana or word exercise type, or a renamed screen element, needs a matching change there. The word lesson runs after the kana sessions, so adding it didn't change what they draw.
 
 ## Hooks
 
