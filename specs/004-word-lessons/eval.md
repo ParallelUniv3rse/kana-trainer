@@ -77,3 +77,26 @@ Since round 1, the word kind's `chip` (src/courses/words/kind.js:26) wraps the p
 
 Findings
 None.
+
+## Step 3, round 1 — FAIL
+
+Range: `d5eff44..HEAD` (c7e8ca4)
+
+The step adds karuta, baby word to word, pairs and maru or batsu (`src/courses/words/exercises/`), and the lesson builder now uses them, with a pairs round at the end of each lesson. `VERSION` is now kana-v11. A Playwright script (scratchpad `ev/ev.mjs`, fake Japanese voice that records speech, stage 0 seeded as known) built lessons over 400 seeds, took one exercise of each new type (and maru or batsu ⭕, ❌ and from content examples), ran each through the real runner, and answered it right or wrong. It ran in light and dark at 390 px.
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC2 | pass | The test "word exercises registered" passes in `scripts/verify.sh` and lists `new-word, say-it, listen-pick, what-is-this, karuta, baby-word, pairs, maru-batsu`. The test "uses all seven types across the path" passes. Karuta has 6 cards and plays the word before the tap: shots/light-words-karuta-s3.png. Baby word to word shows ニャンニャン, answer ねこ: shots/light-words-baby-word-s3.png. Pairs: shots/light-words-pairs-s3.png. Maru or batsu shows ブーン with another word's picture (😋), answer ❌: shots/light-words-maru-batsu-batsu.png. The builder's own shots light-words-{karuta,baby-word,pairs,maru-batsu}.png are there as well |
+| AC3 | pass | `git diff 1e763de -- src/core/ \| wc -l` prints `0` |
+| AC4 | pass | Prompts: `Tap the card you hear`, `What does this grow into?`, `Tap the matching pairs`, `Is this right?`; buttons `Check` and `Continue`. A text scan of `.lesson`, leaving out `h1.prompt`, the Check button and the verdict headline, found no Latin text in any of the 4 new types, before or after the verdict, light and dark (`latin-outside-prompts: []` for all 14 screens). ⭕ and ❌ get `Right` and `Wrong` only as aria-labels |
+| AC5 | fail | Karuta, baby word and maru or batsu verdicts pass: they show the picture and the kana in practice squares and speak the word (`spoken=["ねこ"]` after a wrong baby word, `["ブーン"]` after maru or batsu): shots/dark-words-karuta-verdict-bad.png, shots/dark-words-baby-word-verdict.png, shots/dark-words-maru-batsu-content-verdict.png. The pairs verdict does not: finding 1 |
+| R1 | fail | AC5 fails |
+| R2 | pass | `scripts/verify.sh --smoke --shots …`: files, version, generated, rules, tests, smoke all PASS; `verify: ok` |
+| R3 | pass | The smoke kana sessions pass. The new CSS uses only new class names (`.karuta`, `.pairs`, `.mb-*`, `.bw-*`, `.baby-word`); a grep shows no kana code uses them. The kana files are not in the diff |
+| R4 | pass | See AC4 |
+| R5 | fail | Finding 1. Everything else is consistent: the new CSS sets no colour values, and dark mode is readable on every new screen (shots/dark-words-karuta-verdict-bad.png, shots/dark-words-baby-word-verdict.png, shots/dark-words-pairs-verdict-s3.png) |
+| R6 | pass | The four exercises are new files plus one line each in `src/courses/words/exercises/index.js`; `src/core/` is unchanged (AC3) |
+| R7 | pass | The ⭕ and ❌ buttons' accessible names are `1 Right` and `2 Wrong` (Playwright aria snapshot). Pairs and karuta buttons show kana or labelled pictures. Tab reaches the first option with `:focus-visible` true and a solid outline: shots/dark-words-maru-batsu-focus.png. The new CSS turns off the picture step animation in small grids and adds no motion; the global reduced-motion rule still applies |
+
+Findings
+1. The pairs verdict shows each word's kana as plain small text, not in practice squares. It is built in the exercise (src/courses/words/exercises/pairs.js:41, `<small class="jp">`) instead of using the word kind's verdict, so none of its 3–5 words gets the squares that AC5 and the plan ("Verdicts use the word kind (picture and kana in practice squares, spoken)") ask for. The DOM check finds 0 `.word-kana` in the verdict. To see it, finish any pairs round, the last exercise of every word lesson: shots/dark-words-pairs-verdict-s3.png, shots/light-words-pairs-verdict-s3.png.
