@@ -470,6 +470,18 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 .word-verdict .word-sq .jp { font-size: calc(var(--sq) * .62); }
 .word-romaji { color: var(--muted); font-size: .9rem; letter-spacing: .02em; }
 
+/* A word's cell on the finish screen (chip in src/courses/words/kind.js): wider
+   than a kana cell, with the word kept whole on one line. */
+.cells.mini:has(.word-cell) { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+.cell:has(.word-cell) { aspect-ratio: auto; min-height: 88px; padding: 8px 6px; }
+.word-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 100%; }
+.word-cell .pic { --pic: 2rem; color: inherit; max-width: 100%; }
+.word-cell .pic-scene { font-size: calc(var(--pic) * .6); gap: .1em; }
+.word-cell .pic-compare, .word-cell .pic-seq { font-size: calc(var(--pic) * .7); gap: .15em; }
+.word-cell .jp { white-space: nowrap; font-size: min(1.2rem, calc(124px / var(--n, 4))); line-height: 1.2; font-weight: 500; }
+/* No step-by-step animation here: the cell shows the whole picture at once. */
+.word-cell .pic-step, .word-cell .pic-arrow { animation: none; }
+
 /* ---------- the words path and word exercises (src/courses/words/) ---------- */
 .word-node .node-pics { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; place-items: center; }
 .word-node .node-pics.n1 { grid-template-columns: 1fr; }

@@ -23,5 +23,8 @@ export default {
   item: (id) => WORDS[id],
   speakText: (item) => item.kana,
   verdict,
-  chip: (item) => `${pic(item, 's')}<small class="jp" lang="ja">${esc(item.kana)}</small>`,
+  // The finish screen's cell is sized for one kana; .word-cell (styles.css)
+  // widens it so the picture and the whole word fit on one line.
+  chip: (item) => `<span class="word-cell" style="--n:${[...item.kana].length}">${pic(item, 's')}`
+    + `<small class="jp" lang="ja">${esc(item.kana)}</small></span>`,
 };
