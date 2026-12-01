@@ -3,7 +3,7 @@
 // it away.
 import { h, esc } from '../../../core/dom.js';
 import { choiceGrid, lockAndReveal, soundButton, pic, answerWord } from '../ui.js';
-import { kanaSquares } from '../card.js';
+import { wordKana } from '../card.js';
 
 const ARROW = '<svg class="word-link-ic bw-arrow" viewBox="0 0 24 24" aria-hidden="true">'
   + '<path d="M12 5v12M7 13l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -15,7 +15,7 @@ export default {
     const baby = ctx.item(ex.baby);
     ctx.stage.appendChild(h('<h1 class="prompt">What does this grow into?</h1>'));
     const card = h(`<div class="baby-word"><div class="bw-baby">${pic(baby)}</div></div>`);
-    card.firstElementChild.appendChild(kanaSquares(baby.kana));
+    card.firstElementChild.appendChild(wordKana(baby.kana));
     const sb = soundButton(ctx.say, baby.kana);
     if (sb) card.firstElementChild.appendChild(sb);
     card.insertAdjacentHTML('beforeend', ARROW);

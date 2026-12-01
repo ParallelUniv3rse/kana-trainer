@@ -3,7 +3,7 @@
 // plays before the button. Never graded, never costs a heart.
 import { h } from '../../../core/dom.js';
 import { hasVoice } from '../../../speech.js';
-import { kanaSquares } from '../card.js';
+import { wordKana } from '../card.js';
 import { pic } from '../ui.js';
 
 // Roughly how long the voice takes to say a word, so the replay isn't cut off.
@@ -16,7 +16,7 @@ export default {
     const quiet = !!ctx.settings.quiet;
     ctx.stage.appendChild(h(`<h1 class="prompt">${quiet ? 'Mouth it' : 'Say it'}</h1>`));
     const card = h(`<div class="new-word say-it"><div class="nw-pic">${pic(w, { size: 'l' })}</div></div>`);
-    card.appendChild(kanaSquares(w.kana));
+    card.appendChild(wordKana(w.kana));
     ctx.stage.appendChild(card);
     if (!quiet) ctx.say(w.kana);
     const done = () => {

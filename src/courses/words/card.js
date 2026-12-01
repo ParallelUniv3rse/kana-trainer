@@ -1,12 +1,13 @@
 // A word's card in the ずかん: its picture, its kana in practice squares, a
 // play button, the word it grows from and the words that grow from it, and its
-// まる・ばつ examples. Only pictures and kana are shown; English appears only in
-// aria-labels.
+// まる・ばつ examples. Only pictures and kana are shown, plus rōmaji with the
+// Rōmaji setting and a Peek button for the English gloss with English peek.
 import * as store from '../../store.js';
 import { gridSvg } from '../../trace.js';
 import { h, esc, ICON, sheet } from '../../core/dom.js';
 import { WORDS, wordId, growsInto } from './content.js';
 import { picture } from './picture.js';
+import { toRomaji } from './romaji.js';
 
 const ARROW = '<svg class="word-link-ic" viewBox="0 0 24 24" aria-hidden="true">'
   + '<path d="M5 12h12M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -20,6 +21,36 @@ export function kanaSquares(kana) {
     sq.prepend(gridSvg());
     row.appendChild(sq);
   }
+  return row;
+}
+
+/** The word's rōmaji as HTML, or '' while the Rōmaji setting is off. */
+export function romajiHtml(kana) {
+  if (!store.get().settings.romaji) return '';
+  return `<small class="word-romaji" lang="ja-Latn">${esc(toRomaji(kana))}</small>`;
+}
+
+/** The kana in practice squares, with the rōmaji under them when that setting is on. */
+export function wordKana(kana) {
+  const wrap = h('<div class="word-read"></div>');
+  wrap.appendChild(kanaSquares(kana));
+  wrap.insertAdjacentHTML('beforeend', romajiHtml(kana));
+  return wrap;
+}
+
+/**
+ * A "Peek" button that reveals the word's English gloss, or null while the
+ * English peek setting is off (then the gloss is not in the page at all).
+ */
+export function peekButton(word) {
+  if (!store.get().settings.peek || !word.en) return null;
+  const row = h(`<div class="word-peek">
+    <button class="btn secondary peek" type="button" aria-expanded="false">Peek</button>
+  </div>`);
+  const b = row.querySelector('.peek');
+  b.onclick = () => {
+    b.replaceWith(h(`<span class="word-en" lang="en">${esc(word.en)}</span>`));
+  };
   return row;
 }
 
@@ -71,7 +102,9 @@ export function openCard(id, { say }) {
     ${maruBatsu(word)}
   </div>`);
   body.querySelector('.word-pic').appendChild(picture(word.pic, { label: word.kana, size: 'l' }));
-  body.querySelector('.word-say').appendChild(kanaSquares(word.kana));
+  body.querySelector('.word-say').appendChild(wordKana(word.kana));
+  const peek = peekButton(word);
+  if (peek) body.querySelector('.sound').after(peek);
   const close = sheet(body);
   body.addEventListener('click', (e) => {
     const b = e.target.closest('button');
