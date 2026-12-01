@@ -2,7 +2,7 @@
 
 This feature stacks on `feature/003-words-zukan`. Its base for criterion 3 (`git diff <base> -- src/core/`) is `1e763de`, the tip of that branch. `src/core/` must not change in any step; if a step cannot be done without a core change, stop and report instead.
 
-- [ ] **1. Word settings, word verdicts, and kana counts that ignore words**
+- [x] **1. Word settings, word verdicts, and kana counts that ignore words**
   Files: `src/store.js`, `src/courses/words/settings.js` (new), `src/courses/words/course.js`, `src/courses/words/kind.js`, `src/courses/kana/course.js`, `src/courses/kana/settings.js`, `src/styles.css`, `sw.js`, `tests/*.js`, `tests.html`
   Criteria: completes 7; advances 5, 8
   Notes: the store gains word settings `romaji` (false), `peek` (false), `sayIt` (true), `quiet` (false). Old saved progress without them must load with these defaults (merge defaults, as the store already does for kana settings, or under a `words` key). Settings gets a Words section from the words course's `settings` hook, with the four toggles in English, after the kana section; the toggles persist across a reload. The word kind's `verdict(item)` shows the word's picture and its kana with each character in a practice square (`gridSvg` from `src/trace.js`), plus rōmaji under the kana only when the Rōmaji setting is on; `speakText` stays the kana. The kana Learn screen and the kana Settings count of characters learned must count only kana ids (`h:`, `k:`), so word records added later do not change them. Bump `VERSION` in sw.js (main is kana-v6, this branch stack is kana-v7; use kana-v8) and add new files to `FILES`.
