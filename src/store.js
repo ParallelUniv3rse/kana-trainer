@@ -10,7 +10,8 @@ const DEFAULTS = () => ({
   xp: 0,
   days: {},           // 'YYYY-MM-DD' -> xp earned that day
   streak: { count: 0, last: null },
-  settings: { sound: true, dailyGoal: 20, unlockAll: false },
+  // romaji, peek, sayIt and quiet are the words course's settings.
+  settings: { sound: true, dailyGoal: 20, unlockAll: false, romaji: false, peek: false, sayIt: true, quiet: false },
   ui: { script: 'hiragana', installHintDismissed: false },
 });
 

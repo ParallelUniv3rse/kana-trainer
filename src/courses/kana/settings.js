@@ -12,7 +12,7 @@ export function settingsSection({ render }) {
     : hasVoice()
       ? 'Using your device’s Japanese voice. It works offline.'
       : 'No Japanese voice found on this device, so listening exercises are off. Add a Japanese voice in your device’s speech or accessibility settings, then reopen the app.';
-  const learnedCount = Object.values(st.items).filter(isLearned).length;
+  const learnedCount = Object.keys(ITEMS).filter((id) => isLearned(st.items[id])).length;
   const list = h(`<div class="settings-list">
     <label class="setting"><span><b>Sound</b><small>${voiceMsg}</small></span>
       <input type="checkbox" role="switch" data-k="sound" ${st.settings.sound ? 'checked' : ''}></label>
@@ -39,13 +39,20 @@ export function settingsSection({ render }) {
       r.classList.add('armed');
     }
   });
-  const credits = h(`<p class="credits muted">Stroke order data from <a href="https://kanjivg.tagaini.net" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Typeface: Noto Sans JP (SIL Open Font License).</p>`);
-
   offlineStatus().then((msg) => { const s = list.querySelector('.offline-status'); if (s) s.textContent = msg; });
+  return [list];
+}
+
+/**
+ * The credits and the app version, at the foot of Settings. A separate section
+ * so other courses' settings (Words) sit between kana's and the credits.
+ */
+export function creditsSection() {
+  const credits = h(`<p class="credits muted">Stroke order data from <a href="https://kanjivg.tagaini.net" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Typeface: Noto Sans JP (SIL Open Font License).</p>`);
   storedVersion().then((v) => {
     if (v && credits.isConnected) credits.after(h(`<p class="app-version muted">Version ${v}</p>`));
   });
-  return [list, credits];
+  return [credits];
 }
 
 // The name of the newest kana- cache on this device, which is the service worker's VERSION.

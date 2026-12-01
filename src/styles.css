@@ -389,6 +389,7 @@ input[role="switch"] {
 input[role="switch"]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform .15s; }
 input[role="switch"]:checked { background: var(--ink); }
 input[role="switch"]:checked::after { transform: translateX(20px); }
+.settings-head { margin: 24px 0 10px; }
 .credits { font-size: .82rem; margin-top: 20px; }
 .app-version { font-size: .82rem; margin-top: 6px; }
 
@@ -459,6 +460,15 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 .mb-yes { border-color: var(--ok); }
 .word-card .sound { width: 56px; height: 56px; }
 .word-card .sound .ic { width: 28px; height: 28px; }
+
+/* A word's verdict in the lesson footer (src/courses/words/kind.js). */
+.word-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 6px; }
+.word-verdict .pic { flex: none; }
+.word-verdict-kana { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.word-verdict .word-kana { --sq: min(40px, calc((min(100vw, 520px) - 120px - (var(--n) - 1) * 4px) / var(--n))); justify-content: flex-start; }
+.word-verdict .word-sq { border-radius: 8px; }
+.word-verdict .word-sq .jp { font-size: calc(var(--sq) * .62); }
+.word-romaji { color: var(--muted); font-size: .9rem; letter-spacing: .02em; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

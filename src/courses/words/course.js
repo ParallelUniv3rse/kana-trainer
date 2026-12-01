@@ -1,7 +1,8 @@
-// The words course: the Words tab (the ずかん) and the word item kind.
-// Lessons and books come later.
+// The words course: the Words tab (the ずかん), the word item kind and the
+// Words section of Settings. Lessons and books come later.
 import kind from './kind.js';
 import { zukanScreen } from './zukan.js';
+import { settingsSection } from './settings.js';
 
 // A framed picture: the tab for the picture dictionary.
 const ICON_WORDS = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true">'
@@ -28,4 +29,5 @@ export default {
   id: 'words',
   tabs: [{ id: 'words', label: 'Words', icon: ICON_WORDS, screen: zukanScreen }],
   kinds: [kind],
+  settings: settingsSection,
 };
