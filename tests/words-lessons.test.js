@@ -186,3 +186,26 @@ test('word review builder: a group review and due words', () => {
   eq(r.length, 8, 'size');
   ok(!types(r).some((t) => t === 'listen-pick' || t === 'karuta'), 'no voice, no listening');
 });
+
+test('pairs verdict: every word in practice squares, as the word kind draws it', () => {
+  const pairs = words.exercises.find((e) => e.type === 'pairs');
+  const items = ['w:いぬ', 'w:ねこ', 'w:いないいないばあ'].map((id) => WORDS[id]);
+  const stage = document.createElement('div');
+  let answered = null;
+  const ctx = {
+    stage, say() {}, mark() {}, setFoot() {},
+    item: (id) => WORDS[id],
+    answer: (okay, opts) => { answered = { okay, opts }; },
+  };
+  pairs.render({ type: 'pairs', items }, ctx);
+  for (const it of items) {
+    stage.querySelector(`.l .m[data-id="${it.id}"]`).click();
+    stage.querySelector(`.r .m[data-id="${it.id}"]`).click();
+  }
+  ok(answered && answered.okay, 'answered ok');
+  const v = document.createElement('div');
+  v.innerHTML = answered.opts.verdict.html;
+  eq(v.querySelectorAll('.pairs-done .word-verdict').length, 3, 'one word verdict per word');
+  eq([...v.querySelectorAll('.word-kana')].map((k) => k.getAttribute('aria-label')), items.map((w) => w.kana), 'kana squares per word');
+  eq(v.querySelectorAll('.word-kana .word-sq').length, items.reduce((n, w) => n + [...w.kana].length, 0), 'one square per character');
+});

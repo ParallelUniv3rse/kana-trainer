@@ -1,8 +1,11 @@
 // Pairs: tap a picture, then its kana (or the other way round), until every
 // word is paired. Ends each lesson. Slips count as mistakes but cost no heart.
+// The verdict lists every word as the word kind draws it (picture, kana in
+// practice squares), made smaller in styles.css so 3-5 words fit the footer.
 import { h, esc, vibrate } from '../../../core/dom.js';
 import { shuffle } from '../lesson.js';
 import { pic } from '../ui.js';
+import wordKind from '../kind.js';
 
 export default {
   type: 'pairs',
@@ -38,7 +41,7 @@ export default {
           ctx.answer(true, {
             slips,
             heard: true,
-            verdict: { ok: true, html: `<b>${missed.size ? 'All paired' : 'All paired, no slips'}</b><span class="pairs-done" lang="ja">${ex.items.map((it) => `<span class="pairs-chip">${pic(it, { size: 's' })}<small class="jp">${esc(it.kana)}</small></span>`).join('')}</span>` },
+            verdict: { ok: true, html: `<b>${missed.size ? 'All paired' : 'All paired, no slips'}</b><span class="pairs-done">${ex.items.map((it) => wordKind.verdict(it)).join('')}</span>` },
           });
         }
       } else {

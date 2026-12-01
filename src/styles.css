@@ -521,12 +521,14 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 .pairs .opt .pic-scene { font-size: calc(var(--pic) * .5); gap: .1em; }
 .pairs .opt .pic-compare, .pairs .opt .pic-seq { font-size: calc(var(--pic) * .75); gap: .1em; }
 .pairs .r .opt .jp { white-space: nowrap; font-weight: 500; font-size: min(1.4rem, calc((min(100vw, 520px) / 2 - 40px) / var(--n, 4))); }
-.pairs-done { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; }
-.pairs-chip { display: inline-flex; align-items: center; gap: 4px; }
-.pairs-chip .pic { --pic: 1.3rem; }
-.pairs-chip .pic-scene, .pairs-chip .pic-compare, .pairs-chip .pic-seq { font-size: calc(var(--pic) * .6); gap: .05em; }
+.pairs-done { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
+.pairs-done .word-verdict { flex-wrap: nowrap; gap: 6px; margin-top: 0; max-width: 100%; }
+.pairs-done .word-verdict .pic { --pic: 1.6rem; }
+.pairs-done .word-verdict .pic-scene, .pairs-done .word-verdict .pic-compare, .pairs-done .word-verdict .pic-seq { font-size: calc(var(--pic) * .6); gap: .05em; }
+.pairs-done .word-verdict .word-kana { --sq: min(28px, calc((min(100vw, 520px) - 110px - (var(--n) - 1) * 3px) / var(--n))); gap: 3px; }
+.pairs-done .word-verdict .word-sq { border-radius: 6px; }
 /* Small pictures in a grid show the whole picture at once, not step by step. */
-.karuta-card .pic-step, .karuta-card .pic-arrow, .pairs .pic-step, .pairs .pic-arrow, .pairs-chip .pic-step, .pairs-chip .pic-arrow { animation: none; }
+.karuta-card .pic-step, .karuta-card .pic-arrow, .pairs .pic-step, .pairs .pic-arrow, .pairs-done .pic-step, .pairs-done .pic-arrow { animation: none; }
 .bw-arrow { width: 30px; height: 30px; }
 
 @media (prefers-reduced-motion: reduce) {
