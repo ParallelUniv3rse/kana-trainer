@@ -17,7 +17,7 @@ This feature stacks on `feature/003-words-zukan`. Its base for criterion 3 (`git
   Criteria: completes 2, 3, 4, 5
   Notes: karuta: hear a word, tap its card in a grid of six (a gentle timer is optional; never costs a heart for timing out). Baby word to word: match a stage 0 word to the stage 1 word that grows from it (ワンワン to いぬ); only pairs where both words are known or being introduced in this lesson. Pairs: tap-to-match pictures with kana, ending each lesson. Maru or batsu: a picture and a word, answer ⭕ or ❌, built from the content's まる・ばつ examples where the word has them, otherwise from a correct or a different known word's picture. The builder uses all seven types. "word exercises registered" lists all seven. Verdicts use the word kind (picture and kana in practice squares, spoken). No Latin text in options, cards or verdicts with default settings. `git diff 1e763de -- src/core/` stays empty.
 
-- [ ] **4. Rōmaji and English peek**
+- [x] **4. Rōmaji and English peek**
   Files: `src/courses/words/card.js`, `src/courses/words/exercises/new-word.js`, `src/courses/words/kind.js`, other word exercise files that show kana on cards, `src/styles.css`, `sw.js`
   Criteria: completes 8
   Notes: with Rōmaji on, rōmaji appears under the kana on the new word card, the ずかん card and verdicts (a kana-to-rōmaji helper may reuse `ITEMS` from `src/data/kana.js`; handle long vowel ー and small っ/ゃ/ゅ/ょ). With English peek on, the new word card and the ずかん card show a "Peek" button that reveals the word's `en` gloss; with it off there is no Peek button and no gloss anywhere. With Say it off, no say-it step (already from step 2; confirm).

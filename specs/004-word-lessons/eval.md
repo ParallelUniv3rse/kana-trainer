@@ -123,3 +123,23 @@ Since round 1, the pairs verdict builds each word with the word kind's `verdict(
 
 Findings
 None.
+
+## Step 4, round 1 — PASS
+
+Range: `2a5352a..HEAD` (ce470a9)
+
+Step 4 completes AC8. New helpers in `src/courses/words/card.js` (`romajiHtml`, `wordKana`, `peekButton`) put rōmaji under the kana on the new word card, the say-it step, baby word to word, maru or batsu, the ずかん card and verdicts. They also add a Peek button to the new word card and the ずかん card. `VERSION` is now kana-v13. A Playwright script (scratchpad `ev4r1/s4.mjs`, fake Japanese voice, 390 px, light and dark) started the first word lesson from the Words path with default settings. It then turned Rōmaji and English peek on through the Settings switches, reloaded, and played the lesson again. Next it marked every word as met and opened ずかん cards with ー, っ and ニャ, then turned both settings off again. Last, it turned Say it off, reloaded and started the lesson again. A second script (`ev4r1/focus.mjs`) checked the Peek button by keyboard.
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC8 | pass | Rōmaji on: the new word card, the say-it step and the verdict show `inaiinaibaa` under the kana squares (`romaji:["inaiinaibaa"]` on each), in light and dark: shots/light-words-romaji-peeked-s4.png, shots/light-words-romaji-sayit-s4.png, shots/dark-words-romaji-verdict-s4.png. ずかん cards show `moomoo` (ー), `dakko` (っ) and `nyannyan` (ニャ): shots/light-words-zukan-romaji-peek-s4.png, shots/dark-words-zukan-peeked-s4.png. `toRomaji` over all of WORDS gives ASCII only (`NONASCII []`). English peek on: the new word card and the ずかん card have a "Peek" button. Pressing it shows the `en` gloss (`peekaboo`, `moo`, `cuddle`, `meow`), and the gloss is not in the page before that (`en:null`): shots/dark-words-romaji-peek-s4.png, shots/light-words-romaji-peeked-s4.png. Both settings are still on after a reload (`{"romaji":true,"peek":true,"sayIt":true}`). Off (default): no `.word-romaji`, no `.peek` and no gloss text on the new word card, the verdict or the ずかん card (`ZUKAN off {"r":0,"p":0,"gloss":[]}`), and the only Latin text on the new word card is `Play`: shots/light-words-default-newword-s4.png, shots/dark-words-default-verdict-s4.png. Say it off: the lesson goes `new-word` → `What is this?` with no say-it step, in light and dark: shots/light-words-sayit-off-s4.png. Tests "rōmaji and peek off: …", "rōmaji on: …", "peek on: …" pass in `scripts/verify.sh` |
+| R1 | pass | AC8 met, see above |
+| R2 | pass | `scripts/verify.sh --smoke --shots …`: files, version, generated, rules, tests, smoke all PASS; `verify: ok` |
+| R3 | pass | No kana or core files are in the diff (`git diff --stat 2a5352a..HEAD -- src/courses/kana src/core` is empty). The new classes `.word-read`, `.word-peek`, `.peek` and `.word-en` are used only under `src/courses/words` (grep). The smoke kana sessions pass |
+| R4 | pass | With default settings no rōmaji and no gloss show anywhere checked (AC8 row). Rōmaji and the gloss appear only with their settings on. The button reads "Peek" and the settings are English |
+| R5 | pass | The kana stay in practice squares with dashed guides, and the rōmaji sits under them. The new CSS (src/styles.css:538-544) uses only `var(--ink)` and `var(--line)`. Rōmaji, Peek and the revealed gloss are readable in dark mode: shots/dark-words-romaji-peek-s4.png, shots/dark-words-romaji-verdict-s4.png, shots/dark-words-zukan-peeked-s4.png |
+| R6 | pass | `git diff 1e763de -- src/core/ \| wc -l` prints `0`. All changes are on the words side |
+| R7 | pass | Tab reaches Peek after the close and Play buttons, with `:focus-visible` true and a solid outline: shots/light-words-peek-focus-s4.png. Space shows the gloss, and the next Tab goes to Continue. The step adds no animation or transition |
+
+Findings
+None.
