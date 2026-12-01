@@ -12,7 +12,8 @@ const DEFAULTS = () => ({
   streak: { count: 0, last: null },
   // romaji, peek, sayIt and quiet are the words course's settings.
   settings: { sound: true, dailyGoal: 20, unlockAll: false, romaji: false, peek: false, sayIt: true, quiet: false },
-  ui: { script: 'hiragana', installHintDismissed: false },
+  // wordsView is the Words tab's Path / Zukan switch, apart from kana's script.
+  ui: { script: 'hiragana', installHintDismissed: false, wordsView: 'path' },
 });
 
 let state = load();

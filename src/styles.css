@@ -470,6 +470,25 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 .word-verdict .word-sq .jp { font-size: calc(var(--sq) * .62); }
 .word-romaji { color: var(--muted); font-size: .9rem; letter-spacing: .02em; }
 
+/* ---------- the words path and word exercises (src/courses/words/) ---------- */
+.word-node .node-pics { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; place-items: center; }
+.word-node .node-pics.n1 { grid-template-columns: 1fr; }
+.word-node .node-pics .pic { --pic: 1.25rem; color: inherit; }
+.word-node .node-pics.n1 .pic { --pic: 2rem; }
+.word-node .node-pics .pic-scene, .word-node .node-pics .pic-compare, .word-node .node-pics .pic-seq { font-size: calc(var(--pic) * .5); gap: .05em; }
+.word-node .node-pics .pic-arrow { display: none; }
+.word-node.current .node-pics .pic { --pic: 1.5rem; }
+.word-sheet h2 .jp { font-weight: 700; }
+.word-sheet-pics { margin: 12px 0 16px; }
+.new-word { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.nw-pic { min-height: 4.6rem; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.nw-roots { display: inline-flex; gap: 6px; }
+.wit-pic { display: grid; place-items: center; min-height: 5rem; margin: 4px 0 22px; }
+.pic-opts .opt { min-height: 96px; }
+.pic-opts .opt .pic { --pic: 2.8rem; color: inherit; max-width: 100%; }
+.word-opts .opt { min-height: 80px; font-size: 1.35rem; font-weight: 500; }
+.word-opts .opt .jp { white-space: nowrap; font-size: min(1.6rem, calc((min(100vw, 520px) / 2 - 44px) / var(--n, 4))); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }

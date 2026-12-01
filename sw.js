@@ -1,6 +1,6 @@
 // Stores the whole app on the device so it runs with no connection.
 // Bump VERSION whenever a file changes, so phones pick up the update.
-const VERSION = 'kana-v8';
+const VERSION = 'kana-v9';
 const FILES = [
   './',
   './index.html',
@@ -42,6 +42,17 @@ const FILES = [
   './src/courses/words/course.js',
   './src/courses/words/settings.js',
   './src/courses/words/romaji.js',
+  './src/courses/words/ui.js',
+  './src/courses/words/path.js',
+  './src/courses/words/path-screen.js',
+  './src/courses/words/nodes.js',
+  './src/courses/words/lesson.js',
+  './src/courses/words/sessions.js',
+  './src/courses/words/exercises/index.js',
+  './src/courses/words/exercises/new-word.js',
+  './src/courses/words/exercises/say-it.js',
+  './src/courses/words/exercises/listen-pick.js',
+  './src/courses/words/exercises/what-is-this.js',
   './src/content/words/stage0.js',
   './src/content/words/people.js',
   './src/content/words/body.js',

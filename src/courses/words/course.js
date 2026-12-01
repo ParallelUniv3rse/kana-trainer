@@ -1,8 +1,15 @@
-// The words course: the Words tab (the ずかん), the word item kind and the
-// Words section of Settings. Lessons and books come later.
+// The words course: the Words tab (a Path / Zukan switch over the words path
+// and the ずかん), the word item kind, the word exercises, the path's node
+// types, lesson services and the Words section of Settings.
+import * as store from '../../store.js';
+import { h } from '../../core/dom.js';
 import kind from './kind.js';
 import { zukanScreen } from './zukan.js';
+import { pathView } from './path-screen.js';
+import { nodeTypes } from './nodes.js';
 import { settingsSection } from './settings.js';
+import exercises from './exercises/index.js';
+import { startWordLesson, startWordPractice } from './sessions.js';
 
 // A framed picture: the tab for the picture dictionary.
 const ICON_WORDS = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true">'
@@ -25,9 +32,42 @@ if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') 
   labelNav();
 }
 
+/** The Path / Zukan switch, saved as ui.wordsView (apart from kana's ui.script). */
+export function viewSwitch(onChange) {
+  const v = wordsView();
+  const el = h(`<div class="seg words-view" role="tablist" aria-label="Words view">
+    <button role="tab" data-v="path" aria-selected="${v === 'path'}">Path</button>
+    <button role="tab" data-v="zukan" aria-selected="${v === 'zukan'}">Zukan</button>
+  </div>`);
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-v]');
+    if (!b) return;
+    store.setUi('wordsView', b.dataset.v);
+    onChange();
+  });
+  return el;
+}
+
+const wordsView = () => (store.get().ui.wordsView === 'zukan' ? 'zukan' : 'path');
+
+function wordsScreen(env) {
+  let screen;
+  if (wordsView() === 'zukan') {
+    screen = zukanScreen(env);
+  } else {
+    screen = h('<main class="screen words-learn"><header class="top"></header></main>');
+    screen.appendChild(pathView(env));
+  }
+  screen.querySelector('header.top').prepend(viewSwitch(env.render));
+  return screen;
+}
+
 export default {
   id: 'words',
-  tabs: [{ id: 'words', label: 'Words', icon: ICON_WORDS, screen: zukanScreen }],
+  tabs: [{ id: 'words', label: 'Words', icon: ICON_WORDS, screen: wordsScreen }],
+  nodeTypes,
+  exercises,
   kinds: [kind],
+  services: { startWordLesson, startWordPractice },
   settings: settingsSection,
 };
