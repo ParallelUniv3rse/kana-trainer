@@ -49,3 +49,31 @@ Step 2 completes AC1, AC6, AC9, AC10 and AC11, and advances AC2, AC3, AC4 and AC
 
 Findings
 1. The word lesson's finish screen breaks words apart. Under "Characters practised", each word sits in the core `.cells.mini` cell, which is sized for a single kana. The kana wrap two characters to a line (いな / いい / ない / ばあ, ニャ / ンニ / ャン), the cells grow to uneven heights, and the いないいないばあ picture is nearly invisible. Everywhere else, words are shown whole or in practice squares, so this screen does not match the rest of the design. Play any word lesson to the end to see it: shots/light-words-finish.png. Fixing this only needs a change on the words side (the word kind's `chip` or words CSS), not in core.
+
+## Step 2, round 2 — PASS
+
+Range: `4fbe238..HEAD` (bf8861c)
+
+Since round 1, the word kind's `chip` (src/courses/words/kind.js:26) wraps the picture and kana in `.word-cell`, and new words-side CSS (src/styles.css, `.cells.mini:has(.word-cell)`, `.word-cell*`) widens the finish-screen cell. `VERSION` is now kana-v10. Every in-scope criterion was checked again with the same Playwright script as round 1 (scratchpad `pw/check.mjs`), and a second script (`pw/fin.mjs`) played lessons from three groups to the finish screen at 390 and 320 px wide.
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC1 | pass | Switch `Path:true, Zukan:false`. Zukan stays selected after a reload. Sections `stage0, people, body, animals, food`, each ending in a review node. On a fresh start only the first node is current. After lesson 1 the first nodes are `done, current, locked, locked`. With Unlock all, 0 nodes are locked. Nodes have the centre-guide background (light `rgb(221,227,238)`, dark `rgb(40,50,87)`): shots/light-words-path.png, shots/dark-words-path.png |
+| AC6 | pass | The prompt is `Say it` with the button `I said it`. The word is spoken when the step opens and again on the button, and the button then disables. With Quiet on, the prompt is `Mouth it`, nothing is spoken before the button (0 spoken), and the button speaks `いないいないばあ`. With Say it off, the queue has no say-it step. Screenshots: shots/light-words-sayit.png, shots/light-words-sayit-quiet.png |
+| AC9 | pass | After lesson `words:stage0:1`, played with one wrong answer: `xp 10`, `days {"2026-12-01":10}`, `streak {count:1}`, `done {"words:stage0:1":true}`, and five `w:` records in box 1. The review graded `w:ママ/パパ/いぬ/ねこ` from box 2 to box 3 and left `h:あ` at 2. Finish screen: shots/light-words-finish.png |
+| AC10 | pass | The lesson starts with 5 hearts. Answering wrong every time ends on `Out of hearts`, and `done` stays `{}`: shots/light-words-out-of-hearts.png |
+| AC11 | pass | With due records seeded, the path shows "4 words ready for review", and the kana record `h:あ` is not counted. The review runs to `Review complete`: shots/light-words-review-due.png, shots/dark-words-review-due.png |
+| AC2 (advanced) | in progress | Four types are registered (test "word exercises registered"). The run met `new-word, say-it, what-is-this, listen-pick` |
+| AC3 (advanced) | in progress | `git diff --stat 1e763de -- src/core/` is empty |
+| AC4 (advanced) | in progress | Leaving out prompts and kbd, the only Latin text in the stages is the `Play` button. Verdict text has no Latin beyond the praise or correction word |
+| AC5 (advanced) | in progress | Verdicts show 8 squares for いないいないばあ and 4 for ワンワン, and speak the word: shots/light-words-verdict-ok.png, shots/light-words-verdict-bad.png |
+| R1 | pass | AC1, AC6, AC9, AC10 and AC11 are met, see above |
+| R2 | pass | `scripts/verify.sh --smoke --shots …`: files, version, generated, rules, tests and smoke all PASS; `verify: ok` |
+| R3 | pass | The smoke kana sessions pass. The new CSS applies only through `:has(.word-cell)`. The kana finish screen still shows single-kana cells: shots/light-lesson-done.png. After a word lesson the kana Learn screen still reads "Already know some kana?" |
+| R4 | pass | See AC4 |
+| R5 | pass | Round 1 finding 1 is fixed. On the finish screen every word sits whole on one line in an even 88 px cell with its picture, in lessons from stage 0 (いないいないばあ, ガタンゴトン), animals and food. The script reports `lines=1 overflow=false h=88` for every cell, with no horizontal page scroll at 320 px. Screenshots: shots/light-words-finish.png, shots/dark-words-finish.png, shots/light-words-finish-320-stage0b.png, shots/dark-words-finish-320-animals.png. The new CSS sets no colour values; the pictures use `color: inherit` |
+| R6 | pass | The fix is words-side only (kind.js `chip`, styles.css). Core is untouched |
+| R7 | pass | Tab onto the current node gives `:focus-visible` true with a solid outline, and Enter opens the sheet. The node and sound buttons are labelled. The new cell CSS turns off the picture step animation (`animation: none`) and adds no new motion |
+
+Findings
+None.
