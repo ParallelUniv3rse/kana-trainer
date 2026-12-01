@@ -100,3 +100,26 @@ The step adds karuta, baby word to word, pairs and maru or batsu (`src/courses/w
 
 Findings
 1. The pairs verdict shows each word's kana as plain small text, not in practice squares. It is built in the exercise (src/courses/words/exercises/pairs.js:41, `<small class="jp">`) instead of using the word kind's verdict, so none of its 3–5 words gets the squares that AC5 and the plan ("Verdicts use the word kind (picture and kana in practice squares, spoken)") ask for. The DOM check finds 0 `.word-kana` in the verdict. To see it, finish any pairs round, the last exercise of every word lesson: shots/dark-words-pairs-verdict-s3.png, shots/light-words-pairs-verdict-s3.png.
+
+## Step 3, round 2 — PASS
+
+Range: `d5eff44..HEAD` (fa93733)
+
+Since round 1, the pairs verdict builds each word with the word kind's `verdict(item)` (src/courses/words/exercises/pairs.js:44), and new words-side CSS (src/styles.css:524-531, `.pairs-done .word-verdict*`) shrinks the squares so 3–5 words fit the footer. `VERSION` is now kana-v12. Nothing else in `src/` changed since round 1 (`git diff c7e8ca4..HEAD --stat -- src` lists only pairs.js and styles.css), so the round 1 checks of karuta, baby word to word and maru or batsu still stand. A Playwright script (scratchpad `ev2r/pairs.mjs`, fake Japanese voice that records speech, stage 0 seeded as known) built the pairs round of the first two lessons of every group, plus a worst case of the five longest words. It played each with one slip through the real runner, in light and dark, at 390 and 320 px.
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC2 | pass | Test "word exercises registered" passes (`scripts/verify.sh`: 52 tests passed) and lists all seven types plus say-it. One light screenshot per type: shots/light-words-{new-word,sayit,listen-pick,what-is-this,karuta,baby-word,pairs,maru-batsu}.png |
+| AC3 | pass | `git diff 1e763de -- src/core/ \| wc -l` prints `0` |
+| AC4 | pass | For all 44 pairs verdicts (11 rounds × light/dark × 390/320 px), a text scan of `.lesson`, leaving out the prompt, the Continue button and the verdict headline, found no Latin text (`latin: []`). The other three new types are unchanged since round 1, where they passed |
+| AC5 | pass | Round 1 finding 1 is fixed. In every pairs verdict, each word has a `.word-verdict` with its picture and one `.word-sq` with a `gridSvg` per character (for example 8 for いないいないばあ, 6 for ニャンニャン), all on one row. None overflows the footer, there is no horizontal scroll, and Continue stays on screen. Squares are 28 px, or 24 px for いないいないばあ at 320 px. Each word is spoken when paired, so the verdict passes `heard` (6 utterances for 5 words with one slip). Screenshots: shots/light-words-pairs-verdict-s3r2.png, shots/dark-words-pairs-verdict-s3r2.png, shots/dark-words-pairs-verdict-320-longest.png, with dashed guides visible at 3x in shots/light-words-pairs-verdict-3x.png and shots/dark-words-pairs-verdict-3x.png. Karuta, baby word to word and maru or batsu verdicts: see round 1 |
+| R1 | pass | AC2, AC3, AC4 and AC5 are met, see above |
+| R2 | pass | `scripts/verify.sh --smoke --shots …`: files, version, generated, rules, tests, smoke all PASS; `verify: ok` |
+| R3 | pass | The smoke kana sessions pass. The CSS changes are all scoped under `.pairs-done`, which only pairs.js renders. No kana files are in the diff |
+| R4 | pass | See AC4 |
+| R5 | pass | The pairs verdict now uses practice squares with dashed guides (3x screenshots above). The new CSS sets no colour values, and the verdict is readable in dark mode (shots/dark-words-pairs-verdict-3x.png) |
+| R6 | pass | The fix stays words-side (pairs.js imports the words kind; styles.css). `src/core/` is unchanged |
+| R7 | pass | No new controls. The verdict kana keep `role="img"` with the kana as `aria-label`. The `.pairs-done` picture-step animation is turned off (styles.css:531), and the global reduced-motion rule still applies |
+
+Findings
+None.
