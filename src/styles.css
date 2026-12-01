@@ -501,6 +501,34 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 .word-opts .opt { min-height: 80px; font-size: 1.35rem; font-weight: 500; }
 .word-opts .opt .jp { white-space: nowrap; font-size: min(1.6rem, calc((min(100vw, 520px) / 2 - 44px) / var(--n, 4))); }
 
+.karuta { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.karuta .opt { min-height: 104px; padding: 8px 4px; }
+.karuta-card { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 100%; }
+.karuta-card .pic { --pic: 2.2rem; color: inherit; max-width: 100%; }
+.karuta-card .pic-scene { font-size: calc(var(--pic) * .5); gap: .1em; }
+.karuta-card .pic-compare, .karuta-card .pic-seq { font-size: calc(var(--pic) * .7); gap: .1em; }
+.karuta-card .jp { white-space: nowrap; font-weight: 500; font-size: min(1.1rem, calc((min(100vw, 520px) / 3 - 34px) / var(--n, 4))); }
+.baby-word { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 14px; }
+.bw-baby { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.bw-baby .word-kana { --sq: min(44px, calc((min(100vw, 520px) - 160px - (var(--n) - 1) * 4px) / var(--n))); width: auto; }
+.bw-baby .sound { width: 44px; height: 44px; }
+.bw-baby .sound .ic { width: 24px; height: 24px; }
+.mb-card { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 22px; }
+.mb-card .wit-pic { margin: 0 0 10px; }
+.mb-opts .opt { min-height: 88px; font-size: 2.4rem; }
+.pairs .l .opt { font-size: inherit; }
+.pairs .opt .pic { --pic: 2rem; color: inherit; max-width: 100%; }
+.pairs .opt .pic-scene { font-size: calc(var(--pic) * .5); gap: .1em; }
+.pairs .opt .pic-compare, .pairs .opt .pic-seq { font-size: calc(var(--pic) * .75); gap: .1em; }
+.pairs .r .opt .jp { white-space: nowrap; font-weight: 500; font-size: min(1.4rem, calc((min(100vw, 520px) / 2 - 40px) / var(--n, 4))); }
+.pairs-done { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; }
+.pairs-chip { display: inline-flex; align-items: center; gap: 4px; }
+.pairs-chip .pic { --pic: 1.3rem; }
+.pairs-chip .pic-scene, .pairs-chip .pic-compare, .pairs-chip .pic-seq { font-size: calc(var(--pic) * .6); gap: .05em; }
+/* Small pictures in a grid show the whole picture at once, not step by step. */
+.karuta-card .pic-step, .karuta-card .pic-arrow, .pairs .pic-step, .pairs .pic-arrow, .pairs-chip .pic-step, .pairs-chip .pic-arrow { animation: none; }
+.bw-arrow { width: 30px; height: 30px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
