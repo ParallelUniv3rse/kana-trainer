@@ -30,7 +30,7 @@ export function canonical(pic) {
 }
 
 /** Problems with one picture spec (shape, drawing names), as strings. */
-function picProblems(pic, where, drawings) {
+export function picProblems(pic, where, drawings) {
   if (typeof pic === 'string') return pic.trim() ? [] : [`${where}: empty picture`];
   if (!pic || typeof pic !== 'object') return [`${where}: missing picture`];
   const kinds = KINDS.filter((k) => pic[k] !== undefined);

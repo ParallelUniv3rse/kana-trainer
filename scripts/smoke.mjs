@@ -169,6 +169,9 @@ async function run(browser, server, mode) {
   await shot(page, mode, 'words-done');
   await page.click('.screen.finish .btn.primary');
 
+  // After the word lesson, so the kana and word parts draw as before.
+  add(await readFirstBook(page, mode, 'book', { shots: true }));
+
   return { context, page, types };
 }
 
@@ -181,6 +184,57 @@ async function playWords(page, mode, session, opts) {
   await page.click('.sheet [data-act="start"]');
   const seen = await play(page, mode, session, opts);
   await expectHeading(page, 'Lesson complete');
+  return seen;
+}
+
+/**
+ * Opens the first book on the Words path. If it has words you don't know yet,
+ * plays the short lesson for them first. Then reads it in Listen mode to the
+ * end with the stand-in voice, checks every line was spoken in order, answers
+ * its questions and reaches the book's finish screen. Returns the exercise types seen.
+ */
+async function readFirstBook(page, mode, session, { shots = false } = {}) {
+  await page.click('nav.tabs [data-tab="words"]');
+  const node = await page.waitForSelector('.book-node');
+  const id = await node.getAttribute('data-id');
+  if (await node.isDisabled()) throw new Error(`${session}: the first book (${id}) is locked`);
+  await node.scrollIntoViewIfNeeded();
+  if (shots) await shot(page, mode, `${session}-path`);
+  await node.click();
+  const seen = new Set();
+  await page.waitForSelector('.sheet .book-first, .book-reader .book-cover');
+  if (await page.$('.sheet .book-first')) {
+    if (shots) await shot(page, mode, `${session}-first`);
+    await page.click('.sheet .book-first [data-act="learn"]');
+    (await play(page, mode, `${session}-lesson`)).forEach((t) => seen.add(t));
+    await expectHeading(page, 'Lesson complete');
+    await page.click('.screen.finish .btn.primary');
+  }
+  await page.waitForSelector('.book-reader .book-cover');
+  await page.click('.book-reader [data-mode="listen"]');
+  if (shots) await shot(page, mode, `${session}-modes`);
+  const lines = await page.evaluate(async (bookId) => {
+    const { bookById } = await import(new URL('src/courses/words/books.js', document.baseURI).href);
+    return bookById(bookId.replace(/^words:book:/, '')).pages.map((p) => p.text);
+  }, id);
+  const before = (await page.evaluate(() => window.__smoke.said())).length;
+  await page.click('.book-reader [data-act="begin"]');
+  await page.waitForSelector('.book-reader .book-line');
+  if (shots) await shot(page, mode, `${session}-page`);
+  // Listen turns the pages by itself: about 2–3 s a page with the stand-in voice.
+  await page.waitForSelector('.book-quiz .stage > *', { timeout: 15000 + lines.length * 5000 })
+    .catch(() => { throw new Error(`${session}: Listen did not reach the questions`); });
+  const said = (await page.evaluate(() => window.__smoke.said())).slice(before);
+  const heard = said.filter((t) => lines.includes(t));
+  if (heard.join('|') !== lines.join('|')) {
+    problems.push(`${mode} ${session}: Listen should speak the ${lines.length} lines in order, heard ${heard.length}: ${heard.join(' / ')}`);
+  }
+  (await play(page, mode, session)).forEach((t) => seen.add(t));
+  if (!(await page.$('.screen.finish.book-finish'))) throw new Error(`${session}: no book finish screen after the questions`);
+  await expectHeading(page, 'Book finished');
+  await shot(page, mode, `${session}-done`);
+  await page.click('.book-finish [data-act="done"]');
+  await page.waitForSelector('nav.tabs');
   return seen;
 }
 
@@ -207,6 +261,8 @@ async function offline(server, { context, page }) {
   await expectVersion(page, 'offline');
   await playWords(page, 'light', 'offline-words');
   await shot(page, 'light', 'offline-words-done');
+  await page.click('.screen.finish .btn.primary');
+  await readFirstBook(page, 'light', 'offline-book');
 }
 
 let server;

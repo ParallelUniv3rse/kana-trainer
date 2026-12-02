@@ -10,6 +10,7 @@ const DEFAULTS = () => ({
   xp: 0,
   days: {},           // 'YYYY-MM-DD' -> xp earned that day
   streak: { count: 0, last: null },
+  books: {},          // bookId -> { count, last: 'YYYY-MM-DD' } for each finished read
   // romaji, peek, sayIt and quiet are the words course's settings.
   settings: { sound: true, dailyGoal: 20, unlockAll: false, romaji: false, peek: false, sayIt: true, quiet: false },
   // wordsView is the Words tab's Path / Zukan switch, apart from kana's script.
@@ -24,7 +25,8 @@ function load() {
     if (raw) {
       const saved = JSON.parse(raw);
       const d = DEFAULTS();
-      return { ...d, ...saved, settings: { ...d.settings, ...saved.settings }, ui: { ...d.ui, ...saved.ui } };
+      // Progress saved before a key existed (books) gets that key's default.
+      return { ...d, ...saved, books: { ...saved.books }, settings: { ...d.settings, ...saved.settings }, ui: { ...d.ui, ...saved.ui } };
     }
   } catch (e) { /* storage unavailable: start fresh in memory */ }
   return DEFAULTS();
@@ -87,6 +89,14 @@ export function applySession({ results, lessonId, completed, xp }) {
     }
   }
   save();
+}
+
+/** Count a finished read of a book and note the day. */
+export function recordBook(id) {
+  const prev = state.books[id];
+  state.books[id] = { count: (prev?.count || 0) + 1, last: dayKey() };
+  save();
+  return state.books[id];
 }
 
 export function setSetting(k, v) { state.settings[k] = v; save(); }

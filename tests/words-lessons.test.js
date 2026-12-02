@@ -71,7 +71,7 @@ test('words path: stage 0 then the groups, lessons of 3–5 new words, each grou
     const last = lessons[lessons.length - 1];
     eq(last.type, 'review', `${group.id} ends with a review`);
     eq(last.review, group.ids, `${group.id} review covers the group`);
-    for (const l of lessons.slice(0, -1)) {
+    for (const l of lessons.slice(0, -1).filter((x) => x.type !== 'book')) {
       eq(l.type, 'lesson', `${l.id} is a lesson`);
       ok(l.new.length >= 3 && l.new.length <= 5, `${l.id} has ${l.new.length} new words`);
       seen.push(...l.new);

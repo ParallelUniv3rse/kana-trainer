@@ -175,7 +175,14 @@ function reviewCandidates(records, ids, exclude, n) {
 export function buildWordLesson(lessonId, records, { voice, sayIt = true }) {
   const { lesson } = lessonById(lessonId);
   if (lesson.type === 'review') return buildWordReview(lesson.review, records, { voice });
-  const fresh = lesson.new;
+  return buildNewWordsLesson(lesson.new, records, { voice, sayIt });
+}
+
+/**
+ * A lesson over the new words `fresh` (a path lesson's words, or a book's
+ * words you don't know yet before it opens), built as buildWordLesson says.
+ */
+export function buildNewWordsLesson(fresh, records, { voice, sayIt = true }) {
   const learned = learnedWords(records);
   const pool = [...new Set([...learned, ...fresh])];
   const allowed = new Set(pool);
@@ -210,6 +217,21 @@ export function buildWordReview(ids, records, { voice, size = 12 }) {
     out.push(exercise(reviewType(id, records[id], { voice, allowed }), id, pool, allowed));
   }
   return out;
+}
+
+/**
+ * The picture questions after a book: `n` (2 or 3) of its words, each a
+ * listen-and-pick (with a voice) or a what-is-this, alternating; the wrong
+ * options come from words you've met and the book's own words.
+ */
+export function buildBookQuestions(ids, records, { voice, n = 3 }) {
+  const words = ids.filter(isWord);
+  const pool = [...new Set([...learnedWords(records), ...words])];
+  const first = voice && Math.random() < 0.5 ? 0 : 1;
+  return shuffle(words).slice(0, n).map((id, i) => {
+    const type = voice && (i + first) % 2 === 0 ? 'listen-pick' : 'what-is-this';
+    return choice(type, id, pool);
+  });
 }
 
 /** Word ids due for review, oldest first, at most n. */

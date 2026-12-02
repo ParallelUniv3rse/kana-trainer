@@ -542,3 +542,70 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 .word-peek { display: flex; justify-content: center; min-height: 44px; align-items: center; }
 .word-peek .peek { min-height: 40px; padding: 6px 18px; }
 .word-en { font-size: 1.05rem; font-weight: 600; color: var(--ink); padding: 6px 14px; border: 2px dashed var(--line); border-radius: 12px; }
+
+/* ---------- picture books (src/courses/words/book.js) ---------- */
+/* On the path a book is a cover, not a practice square: no guides, a spine. */
+.node.book-node { border-radius: 6px 14px 14px 6px; background-image: none; border-left-width: 7px; }
+.node.book-node.done { background-image: none; }
+.book-face { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.book-face .pic { --pic: 1.7rem; color: inherit; }
+.book-face .pic-scene { font-size: calc(var(--pic) * .55); gap: .05em; }
+.node .book-face .book-ic { width: 18px; height: 18px; }
+
+.book-reader { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.book-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.book-count { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.book-cover, .book-end { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.book-cover-pic { display: grid; place-items: center; width: 160px; aspect-ratio: 1; border-radius: 10px 20px 20px 10px; border: 2.5px solid var(--grid); border-left-width: 9px; background: var(--surface); }
+.book-cover-pic .pic { --pic: 4.5rem; }
+.book-title { font-size: 1.8rem; font-weight: 700; }
+.book-modes { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 6px; }
+.book-mode { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 16px; border-radius: 14px; background: var(--surface); border: 2.5px solid var(--line); box-shadow: 0 3px 0 var(--line); }
+.book-mode small { color: var(--muted); font-size: .9rem; }
+.book-mode[aria-checked="true"] { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.book-end h1 { font-size: 1.6rem; }
+
+.book-page { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.book-scene { width: 100%; min-height: 200px; display: grid; place-items: center; border-radius: var(--radius-m); background: var(--surface); border: 2px solid var(--line); padding: 16px; }
+.book-scene .pic { --pic: 6.5rem; }
+/* Running text, not practice squares: a book is read, not studied. */
+.book-line { margin: 0; font-size: clamp(1.7rem, 8vw, 2.4rem); font-weight: 500; line-height: 1.5; text-align: center; color: var(--ink); overflow-wrap: anywhere; }
+.book-w { font: inherit; color: inherit; background: none; border: 0; padding: 0 .04em; border-radius: 8px; border-bottom: 3px dotted var(--grid); }
+button.book-w:active, button.book-w:focus-visible { background: var(--gold-bg); }
+.book-unit { white-space: nowrap; }
+.book-say { display: flex; align-items: center; gap: 14px; min-height: 56px; }
+.book-say .sound { width: 52px; height: 52px; box-shadow: 0 4px 0 var(--ink-lip); }
+.book-say .sound .ic { width: 26px; height: 26px; }
+.book-prompt { font-size: 1.35rem; font-weight: 700; }
+.book-nav { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin-top: 22px; }
+@media (prefers-reduced-motion: no-preference) {
+  .book-page.turn-next { animation: book-in-next .28s ease-out both; }
+  .book-page.turn-back { animation: book-in-back .28s ease-out both; }
+}
+@keyframes book-in-next { from { opacity: 0; transform: translateX(28px); } }
+@keyframes book-in-back { from { opacity: 0; transform: translateX(-28px); } }
+
+/* Book nodes: a locked book's count of words you don't know yet. */
+.node.book-node { background-color: var(--gold-bg); border-color: var(--gold); box-shadow: 0 4px 0 var(--gold); }
+.node.book-node.done { background-color: var(--ink); border-color: var(--ink); box-shadow: 0 4px 0 var(--ink-lip); }
+.node.book-node.locked { opacity: 1; background-color: var(--surface); border-color: var(--grid); box-shadow: none; }
+/* Dim the cover, not the count, so "3 new" stays readable. */
+.node.book-node.locked .book-face, .node.book-node.locked .lock { opacity: .5; }
+.node .book-new { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); background: var(--surface); color: var(--ink); border: 2px solid var(--grid); font-size: .72rem; font-weight: 700; padding: 1px 7px; border-radius: 8px; white-space: nowrap; }
+
+/* A word card's books (card.js). */
+.word-books { width: 100%; margin-top: 6px; }
+.word-books h3 { font-size: 1rem; margin: 0 0 8px; color: var(--muted); }
+.word-books ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.word-book { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 6px 12px 12px 6px; border: 2px solid var(--grid); border-left-width: 6px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; }
+.word-book .pic { --pic: 1.8rem; }
+.word-book .pic-scene { font-size: calc(var(--pic) * .5); }
+button.word-book { border-color: var(--gold); box-shadow: 0 3px 0 var(--gold); cursor: pointer; }
+.word-book.unread { color: var(--muted); border-style: dashed; }
+
+/* The questions after a book: the lesson look without hearts. */
+.book-qcount { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3em; text-align: right; }
+.book-finish { align-items: center; text-align: center; }
+.book-finish .tally, .book-finish .finish-actions { width: 100%; }
+.book-finish .book-title { margin: -8px 0 0; font-size: 1.4rem; }
