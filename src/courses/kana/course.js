@@ -69,7 +69,7 @@ function learnScreen(env) {
   }
 
   const due = dueCount(st.items);
-  const learnedAny = Object.values(st.items).some(isLearned);
+  const learnedAny = Object.keys(ITEMS).some((id) => isLearned(st.items[id]));
   const mistakes = practiceIds(st.items, { mistakesOnly: true }).length;
   const p = learnedAny
     ? h(`<section class="practice">

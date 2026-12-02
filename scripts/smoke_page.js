@@ -20,19 +20,21 @@
    * caller to draw with a real pointer.
    */
   async function solve(miss = false) {
-    const { ITEMS } = await import(new URL('src/data/kana.js', document.baseURI).href);
+    const load = (f) => import(new URL(f, document.baseURI).href);
+    const { ITEMS } = await load('src/data/kana.js');
     const stage = document.querySelector('.lesson .stage');
     const type = stage.className.match(/ex-([\w-]+)/)[1];
     const check = () => document.querySelector('.foot .check').click();
     const byKana = (kana) => Object.values(ITEMS).find((i) => i.kana === kana);
     let missed = false;
-    const choose = (isRight) => {
+    // `press`: false where tapping the option answers by itself (karuta).
+    const choose = (isRight, press = true) => {
       const opts = [...stage.querySelectorAll('.opt')];
       const b = opts.find((o) => isRight(o.dataset.v) !== miss);
       if (!b) throw new Error(`${type}: no ${miss ? 'wrong' : 'right'} option on screen`);
       missed = miss;
       b.click();
-      check();
+      if (press) check();
     };
 
     if (type === 'pick-reading') {
@@ -70,10 +72,55 @@
         });
       });
       return { type, missed, strokes };
+    } else if (WORD_TYPES.includes(type)) {
+      return { type, missed: await solveWord(type, stage, choose, miss) };
     } else if (type !== 'intro') {
       throw new Error(`smoke_page.js does not know the exercise type "${type}"`);
     }
     return { type, missed };
+  }
+
+  // Word exercises (src/courses/words/exercises/). new-word and say-it need
+  // nothing: the caller presses their footer button.
+  const WORD_TYPES = ['new-word', 'say-it', 'listen-pick', 'what-is-this', 'karuta', 'baby-word', 'pairs', 'maru-batsu'];
+
+  /** Answers a word exercise through `choose`. Returns whether it answered wrong on purpose. */
+  async function solveWord(type, stage, choose, miss) {
+    const load = (f) => import(new URL(f, document.baseURI).href);
+    const { WORDS } = await load('src/courses/words/content.js');
+    const { picture } = await load('src/courses/words/picture.js');
+    // Pictures carry no text, so a picture is told apart by its drawing.
+    const look = (spec) => picture(spec).innerHTML;
+    const shownPic = (sel) => stage.querySelector(sel).innerHTML;
+    const shownKana = (sel) => stage.querySelector(sel).getAttribute('aria-label');
+    let missed = false;
+    // choose() answers wrong when asked for a miss.
+    const go = (isRight, press) => { choose(isRight, press); missed = miss; };
+
+    if (type === 'listen-pick' || type === 'karuta') {
+      stage.querySelector('.sound.big').click();
+      const heard = spoken[spoken.length - 1];
+      go((v) => WORDS[v].kana === heard, type !== 'karuta');
+    } else if (type === 'what-is-this') {
+      const shown = shownPic('.wit-pic .pic');
+      go((v) => look(WORDS[v].pic) === shown);
+    } else if (type === 'baby-word') {
+      const baby = shownKana('.bw-baby .word-kana');
+      go((v) => WORDS[v].roots.includes(baby));
+    } else if (type === 'maru-batsu') {
+      const w = WORDS[`w:${shownKana('.mb-card .word-kana')}`];
+      const shown = shownPic('.mb-card .pic');
+      const example = (w.maruBatsu || []).find(([, p]) => look(p) === shown);
+      const mark = example ? example[0] : look(w.pic) === shown ? '⭕' : '❌';
+      go((v) => v === mark);
+    } else if (type === 'pairs') {
+      // Always answers right; slips cost nothing, so there is no miss to make.
+      for (const l of stage.querySelectorAll('.pairs .col.l .m')) {
+        l.click();
+        stage.querySelector(`.pairs .col.r .m[data-id="${l.dataset.id}"]`).click();
+      }
+    }
+    return missed;
   }
 
   window.__smoke = { solve };

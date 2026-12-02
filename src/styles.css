@@ -389,6 +389,7 @@ input[role="switch"] {
 input[role="switch"]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform .15s; }
 input[role="switch"]:checked { background: var(--ink); }
 input[role="switch"]:checked::after { transform: translateX(20px); }
+.settings-head { margin: 24px 0 10px; }
 .credits { font-size: .82rem; margin-top: 20px; }
 .app-version { font-size: .82rem; margin-top: 6px; }
 
@@ -460,6 +461,84 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 .word-card .sound { width: 56px; height: 56px; }
 .word-card .sound .ic { width: 28px; height: 28px; }
 
+/* A word's verdict in the lesson footer (src/courses/words/kind.js). */
+.word-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 6px; }
+.word-verdict .pic { flex: none; }
+.word-verdict-kana { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.word-verdict .word-kana { --sq: min(40px, calc((min(100vw, 520px) - 120px - (var(--n) - 1) * 4px) / var(--n))); justify-content: flex-start; }
+.word-verdict .word-sq { border-radius: 8px; }
+.word-verdict .word-sq .jp { font-size: calc(var(--sq) * .62); }
+.word-romaji { color: var(--muted); font-size: .9rem; letter-spacing: .02em; }
+
+/* A word's cell on the finish screen (chip in src/courses/words/kind.js): wider
+   than a kana cell, with the word kept whole on one line. */
+.cells.mini:has(.word-cell) { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+.cell:has(.word-cell) { aspect-ratio: auto; min-height: 88px; padding: 8px 6px; }
+.word-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 100%; }
+.word-cell .pic { --pic: 2rem; color: inherit; max-width: 100%; }
+.word-cell .pic-scene { font-size: calc(var(--pic) * .6); gap: .1em; }
+.word-cell .pic-compare, .word-cell .pic-seq { font-size: calc(var(--pic) * .7); gap: .15em; }
+.word-cell .jp { white-space: nowrap; font-size: min(1.2rem, calc(124px / var(--n, 4))); line-height: 1.2; font-weight: 500; }
+/* No step-by-step animation here: the cell shows the whole picture at once. */
+.word-cell .pic-step, .word-cell .pic-arrow { animation: none; }
+
+/* ---------- the words path and word exercises (src/courses/words/) ---------- */
+.word-node .node-pics { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; place-items: center; }
+.word-node .node-pics.n1 { grid-template-columns: 1fr; }
+.word-node .node-pics .pic { --pic: 1.25rem; color: inherit; }
+.word-node .node-pics.n1 .pic { --pic: 2rem; }
+.word-node .node-pics .pic-scene, .word-node .node-pics .pic-compare, .word-node .node-pics .pic-seq { font-size: calc(var(--pic) * .5); gap: .05em; }
+.word-node .node-pics .pic-arrow { display: none; }
+.word-node.current .node-pics .pic { --pic: 1.5rem; }
+.word-sheet h2 .jp { font-weight: 700; }
+.word-sheet-pics { margin: 12px 0 16px; }
+.new-word { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.nw-pic { min-height: 4.6rem; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.nw-roots { display: inline-flex; gap: 6px; }
+.wit-pic { display: grid; place-items: center; min-height: 5rem; margin: 4px 0 22px; }
+.pic-opts .opt { min-height: 96px; }
+.pic-opts .opt .pic { --pic: 2.8rem; color: inherit; max-width: 100%; }
+.word-opts .opt { min-height: 80px; font-size: 1.35rem; font-weight: 500; }
+.word-opts .opt .jp { white-space: nowrap; font-size: min(1.6rem, calc((min(100vw, 520px) / 2 - 44px) / var(--n, 4))); }
+
+.karuta { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.karuta .opt { min-height: 104px; padding: 8px 4px; }
+.karuta-card { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 100%; }
+.karuta-card .pic { --pic: 2.2rem; color: inherit; max-width: 100%; }
+.karuta-card .pic-scene { font-size: calc(var(--pic) * .5); gap: .1em; }
+.karuta-card .pic-compare, .karuta-card .pic-seq { font-size: calc(var(--pic) * .7); gap: .1em; }
+.karuta-card .jp { white-space: nowrap; font-weight: 500; font-size: min(1.1rem, calc((min(100vw, 520px) / 3 - 34px) / var(--n, 4))); }
+.baby-word { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 14px; }
+.bw-baby { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.bw-baby .word-kana { --sq: min(44px, calc((min(100vw, 520px) - 160px - (var(--n) - 1) * 4px) / var(--n))); width: auto; }
+.bw-baby .sound { width: 44px; height: 44px; }
+.bw-baby .sound .ic { width: 24px; height: 24px; }
+.mb-card { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 22px; }
+.mb-card .wit-pic { margin: 0 0 10px; }
+.mb-opts .opt { min-height: 88px; font-size: 2.4rem; }
+.pairs .l .opt { font-size: inherit; }
+.pairs .opt .pic { --pic: 2rem; color: inherit; max-width: 100%; }
+.pairs .opt .pic-scene { font-size: calc(var(--pic) * .5); gap: .1em; }
+.pairs .opt .pic-compare, .pairs .opt .pic-seq { font-size: calc(var(--pic) * .75); gap: .1em; }
+.pairs .r .opt .jp { white-space: nowrap; font-weight: 500; font-size: min(1.4rem, calc((min(100vw, 520px) / 2 - 40px) / var(--n, 4))); }
+.pairs-done { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
+.pairs-done .word-verdict { flex-wrap: nowrap; gap: 6px; margin-top: 0; max-width: 100%; }
+.pairs-done .word-verdict .pic { --pic: 1.6rem; }
+.pairs-done .word-verdict .pic-scene, .pairs-done .word-verdict .pic-compare, .pairs-done .word-verdict .pic-seq { font-size: calc(var(--pic) * .6); gap: .05em; }
+.pairs-done .word-verdict .word-kana { --sq: min(28px, calc((min(100vw, 520px) - 110px - (var(--n) - 1) * 3px) / var(--n))); gap: 3px; }
+.pairs-done .word-verdict .word-sq { border-radius: 6px; }
+/* Small pictures in a grid show the whole picture at once, not step by step. */
+.karuta-card .pic-step, .karuta-card .pic-arrow, .pairs .pic-step, .pairs .pic-arrow, .pairs-done .pic-step, .pairs-done .pic-arrow { animation: none; }
+.bw-arrow { width: 30px; height: 30px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Rōmaji under a card's kana and the English peek (src/courses/words/card.js). */
+.word-read { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+.bw-baby .word-read { width: auto; }
+.word-read .word-romaji { font-size: 1rem; }
+.word-peek { display: flex; justify-content: center; min-height: 44px; align-items: center; }
+.word-peek .peek { min-height: 40px; padding: 6px 18px; }
+.word-en { font-size: 1.05rem; font-weight: 600; color: var(--ink); padding: 6px 14px; border: 2px dashed var(--line); border-radius: 12px; }
