@@ -123,5 +123,8 @@
     return missed;
   }
 
-  window.__smoke = { solve };
+  // What the stand-in voice was asked to say, in order.
+  const said = () => spoken.slice();
+
+  window.__smoke = { solve, said };
 })();
