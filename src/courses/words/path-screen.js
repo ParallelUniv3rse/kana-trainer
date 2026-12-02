@@ -9,6 +9,12 @@ import { dueWordCount } from './lesson.js';
 
 const OFFSETS = [0, 1, 1.6, 1, 0, -1, -1.6, -1];
 
+/** How many lessons and reviews come before a book node on the path. */
+function lessonsBefore(node, ls) {
+  const all = PATH.flatMap((p) => p.lessons);
+  return all.slice(0, all.indexOf(node)).filter((l) => ls.includes(l)).length;
+}
+
 export function pathView(env) {
   const st = store.get();
   const box = h('<div class="words-path"></div>');
@@ -31,12 +37,13 @@ export function pathView(env) {
     const sec = h(`<section class="unit" data-group="${esc(group.id)}"><header class="unit-head"><h2 class="jp" lang="ja">${esc(group.title)}</h2></header><ol class="nodes"></ol></section>`);
     const ol = sec.querySelector('ol');
     for (const lesson of lessons) {
-      // A node type with no drawing yet (books, until the reader lands) is left off.
       if (!nodeTypes.get(lesson.type)) continue;
-      const idx = ls.indexOf(lesson);
+      // A book isn't on the frontier: it opens once the lessons before it are done.
+      const book = lesson.type === 'book';
+      const idx = book ? lessonsBefore(lesson, ls) : ls.indexOf(lesson);
       const done = !!st.done[lesson.id];
       const open = st.settings.unlockAll || idx <= front;
-      const current = idx === front;
+      const current = !book && idx === front;
       const state = current ? 'current' : done ? 'done' : open ? 'open' : 'locked';
       const x = OFFSETS[n++ % OFFSETS.length];
       ol.appendChild(h(nodeTypes.get(lesson.type).draw({ lesson, group, state, current, done, x })));

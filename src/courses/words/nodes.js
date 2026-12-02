@@ -1,19 +1,23 @@
 // Node types on the words path. A node type draws its node and says what
 // tapping it does. Word lessons are `lesson` nodes (their words' pictures in a
-// practice square); group reviews are `review` nodes.
+// practice square); group reviews are `review` nodes; picture books are
+// `book` nodes (the book's cover scene, opening the reader in book.js).
 import * as store from '../../store.js';
 import { makeRegistry } from '../../core/registry.js';
 import { h, esc, ICON, sheet } from '../../core/dom.js';
 import { WORDS } from './content.js';
 import { lessonById } from './path.js';
+import { bookById } from './books.js';
+import { openBook } from './book.js';
 import { pic } from './ui.js';
+import { picture } from './picture.js';
 
 export const nodeTypes = makeRegistry();
 
 /** The path node: `face` is what sits in its square, `label` what a screen reader hears. */
-function nodeLi({ lesson, state, current, done, x }, face, label) {
+function nodeLi({ lesson, state, current, done, x }, face, label, cls = 'word-node') {
   return `<li style="--x:${x}">
-        <button class="node word-node ${state}" data-id="${esc(lesson.id)}" ${state === 'locked' ? 'disabled' : ''} aria-label="${esc(label)}${done ? ', completed' : ''}${state === 'locked' ? ', locked' : ''}">
+        <button class="node ${cls} ${state}" data-id="${esc(lesson.id)}" ${state === 'locked' ? 'disabled' : ''} aria-label="${esc(label)}${done ? ', completed' : ''}${state === 'locked' ? ', locked' : ''}">
           ${current ? '<span class="here">Start</span>' : ''}
           ${face}
           ${state === 'locked' ? `<span class="lock">${ICON.lock}</span>` : ''}
@@ -36,6 +40,21 @@ nodeTypes.register({
     return nodeLi(node, ICON.review, `Review: ${node.group.title}`);
   },
   start(lesson, env) { lessonSheet(lesson.id, env); },
+});
+
+// A small open book, under the cover scene of a book node.
+const ICON_BOOK = '<svg viewBox="0 0 24 24" class="ic book-ic" aria-hidden="true">'
+  + '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+  + '<path d="M12 6.5v13" stroke="currentColor" stroke-width="2"/></svg>';
+
+nodeTypes.register({
+  type: 'book',
+  draw(node) {
+    const book = bookById(node.lesson.book);
+    const face = `<span class="book-face" aria-hidden="true">${picture(book.pages[0].scene, { size: 's' }).outerHTML}${ICON_BOOK}</span>`;
+    return nodeLi(node, face, `Book: ${book.title}`, 'book-node');
+  },
+  start(node, env) { openBook(node.book, env); },
 });
 
 function lessonSheet(lessonId, { startWordLesson }) {
