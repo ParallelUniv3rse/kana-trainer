@@ -9,7 +9,7 @@ Rules for every Claude task in this repo, and how a feature gets from a few line
 - The constraints in CLAUDE.md hold: no build step, no npm, no frameworks, offline, relative paths.
 - Never edit generated files. Change the `build/` script and run it.
 - No script or hook calls a model or needs an API key. Model work happens in Claude Code sessions and subagents.
-- Never push to main or merge a pull request.
+- Never push to main.
 
 ## A feature, start to finish
 
