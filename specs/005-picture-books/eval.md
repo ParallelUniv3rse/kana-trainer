@@ -54,3 +54,34 @@ None.
 Notes, not findings:
 - `draw()` calls `focus()` on "Start reading" before `openBook` attaches the reader, so a keyboard user opens a book with focus on the body. One Tab reaches the close button and everything after it.
 - Closing a word card also leaves focus on the body. That comes from the sheet in `core/dom.js`, which this step does not change.
+
+## Step 3, round 1 — PASS
+
+Range: `65080a9..HEAD` (c0bbc50)
+
+In scope: AC6, AC7, AC8, AC9, AC10 (plan step 3 completes them). AC11 is only advanced (the smoke run does not read a book yet; step 4).
+
+Evaluator scripts (not in the repo): `/tmp/claude-0/-home-user-kana-trainer/5a3abd94-117a-5c49-b7c5-0fa8d2679883/scratchpad/e3r1/run.mjs` (fresh progress, light and dark: locked path, pre-book lesson, Listen read, questions, grading, reread from the path and from a ずかん card, reading `kana.progress.v1` before and after) and `kb.mjs` there (keyboard and focus). Neither reported a console error, page error or failed request (`problems []`).
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC6 | pass | After the last page of いない いない ばあ in Listen mode the question view opens: shots/light-book-questions.png, shots/dark-book-questions.png ("What is this?", 1 / 2, four kana options). kb.mjs saw the other type too ("Which one do you hear", a `sound big` button). `buildBookQuestions` gives 2 for a 5-word book, 3 for 6 or more (sessions.js `askQuestions`); test "book flow: two or three picture questions from the book" checks both types with a voice and only what-is-this without |
+| AC7 | pass | shots/light-words-path-books.png, shots/dark-words-path-books.png: the book node is a cover with a spine and a book icon, unlike the lesson squares, and the locked one shows "5 new". run.mjs on fresh progress: labels `Book: いない いない ばあ, 5 new words, locked` … `モグモグ, 9 new words, locked`. With ワンワン learned the node turns `book-node open`; tapping it shows the sheet "This book has 4 words you haven’t learned yet" (shots/light-book-first.png), "Learn 4 new words" runs a runner lesson to "Lesson complete", and its Continue opens the book's mode choice (`book opened after pre-book lesson true`, light and dark). Tests "a book opens with at most four unknown words", "a locked book node shows how many new words it has", "the pre-book lesson teaches the unknown words" pass |
+| AC8 | pass | run.mjs, reading `kana.progress.v1`: `books` `{}` → `{"inaiinaibaa":{"count":1,"last":"2026-12-02"}}`, `xp` 15 → 25, reviews of the five words `[1,2,1,1,1]` → `[2,3,2,2,2]`, `done` gains `words:book:inaiinaibaa`. The question view has no hearts (`quiz hearts 0`). Finish screen: shots/dark-book-finish.png (+10 XP, 5 words read, streak). Test "old saved progress without books loads" passes (store.js `load` defaults `books` to `{}`) |
+| AC9 | pass | Reread from the done path node: count 2, xp 40, reviews `[3,4,3,3,3]`. The ワンワン card lists its books under えほん, the read one as a button "Read again: いない いない ばあ" and the unread one dimmed (shots/light-zukan-card-books.png, shots/dark-zukan-card-books.png); the button opens the book, and reading it gives count 3, reviews `[4,5,4,4,4]`. Test "a word card lists its books; a finished one reads again" passes |
+| AC10 | pass | `git diff 33cb90f -- src/core/ \| wc -l` → `0` |
+| R1 | pass | AC6–AC10 met (rows above) |
+| R2 | pass | `scripts/verify.sh --smoke --shots <scratch>/e3r1/smoke`: files, version, generated, rules, tests, smoke all PASS, `verify: ok`. `node scripts/run_tests.mjs`: `77 tests passed`. VERSION kana-v16; no new served file (tests/ is not served) |
+| R3 | pass | No kana file changed. store.js only adds a `books` default, its load default and `recordBook`; `applySession` is unchanged. The smoke run passed the kana lesson, review, drill, chart and offline steps |
+| R4 | pass | New prompts and buttons are English (Learn 4 new words, What is this?, Check, Continue, Book finished, Read again). Words appear as pictures and kana only: the question options and the card's book list are kana (shots above); the card test asserts no Latin text in the card |
+| R5 | pass | The tapped word's card keeps its kana in practice squares (shots/light-zukan-card-books.png). Every colour in the new CSS is a variable (styles.css:601-622: `--gold-bg`, `--gold`, `--ink`, `--ink-lip`, `--surface`, `--grid`, `--muted`). Dark mode is readable: shots/dark-words-path-books.png, shots/dark-book-questions.png, shots/dark-zukan-card-books.png, shots/dark-book-finish.png |
+| R6 | pass | `src/core/` unchanged (AC10). The node type, reader, questions and grading are in src/courses/words/ |
+| R7 | pass | The questions' close button has `aria-label="Close book"` (kb.mjs `close label Close book`); card book buttons have "Read again: …" labels. kb.mjs: a book node opens with Enter, the pre-book sheet focuses "Learn 4 new words" with a 3px solid outline, Tab reaches the options (`opt`, 3px outline), Enter picks, Check moves focus to Continue. No new animation was added, so reduced motion is unaffected |
+
+Findings
+
+None.
+
+Notes, not findings:
+- The question view's 1–4 keys listen on its own element, so they do nothing while focus is on the body (as it is when a question first shows). Tab and Enter work.
+- Closing the questions grades nothing and leaves the book unread; reading it again starts from the mode choice.
