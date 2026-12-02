@@ -85,3 +85,27 @@ None.
 Notes, not findings:
 - The question view's 1–4 keys listen on its own element, so they do nothing while focus is on the body (as it is when a question first shows). Tab and Enter work.
 - Closing the questions grades nothing and leaves the book unread; reading it again starts from the mode choice.
+
+## Step 4, round 1 — PASS
+
+Range: `6d46257..HEAD` (4dab8db)
+
+In scope: AC11, AC12 (plan step 4 completes them). The step changes only scripts/smoke.mjs, scripts/smoke_page.js and docs/harness.md; no served file.
+
+Evaluator scratch (not in the repo): `/tmp/claude-0/-home-user-kana-trainer/5a3abd94-117a-5c49-b7c5-0fa8d2679883/scratchpad/e4r1/smoke/` (this run's smoke screenshots).
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC11 | pass | `scripts/verify.sh --smoke --shots <scratch>/e4r1/smoke`: smoke PASS. `readFirstBook` (scripts/smoke.mjs:196-239) runs in `run()` for light and dark after the word lesson: it opens the first book node, plays its pre-book lesson (book-first, book-lesson-* shots), picks Listen, clicks only "Start reading" and waits for the questions without pressing Next, checks that `window.__smoke.said()` holds every page line in order (a mismatch goes to `problems`, which fails the run), answers the questions with `play()` and expects "Book finished". Shots: shots/light-smoke-book-done.png, shots/dark-smoke-book-done.png (いない いない ばあ, +15 XP, 5 words read), plus light/dark book-path, book-modes, book-page, book-what-is-this, book-listen-pick in the scratch folder |
+| AC12 | pass | verify `files` and `version` PASS (every served file in `FILES`; VERSION kana-v16, bumped across the feature from step 1's kana-v14; this step changes no served file, so no bump is due). `offline()` closes the server, sets the context offline, reloads, finds no uncached `FILES` entry, plays a word lesson and then `readFirstBook(page, 'light', 'offline-book')` to its end: shots/light-offline-book-done.png ("Book finished", "Read 2 times.") |
+| R1 | pass | AC11 and AC12 met (rows above) |
+| R2 | pass | `scripts/verify.sh --smoke`: files, version, generated, rules, tests, smoke all PASS, `verify: ok` (3m33s) |
+| R3 | pass | No app file changed (`git diff --stat 6d46257..HEAD -- src sw.js index.html icons` is empty). Every screenshot name from the step 3 smoke run is still produced, and all of them except the offline word-lesson ones are byte-identical to that run (`cmp` over `e3r1/smoke` vs `e4r1/smoke`); the offline word shots differ only because the learner has now read a book before going offline |
+| R4 | n/a | No served file changed, so no visible text changed |
+| R5 | n/a | No style, markup or view changed (see R3) |
+| R6 | pass | `git diff 33cb90f -- src/core/ \| wc -l` → `0` |
+| R7 | n/a | No controls, focus or motion changed |
+
+Findings
+
+None.
