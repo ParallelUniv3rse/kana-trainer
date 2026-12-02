@@ -367,10 +367,13 @@ p { margin: 0; }
 .cell.gap { visibility: hidden; }
 /* Shade by how well you know it. */
 .cell.learned {
-  --mix: calc(18% + var(--s) * 82%);
+  /* Two bands, light with ink text below half strength and dark with light text
+     above, so the text never sits on a mid-tone of its own colour (>= 5.7:1 both modes). */
+  --hi: clamp(0, (var(--s) - .5) * 1000, 1);
+  --mix: calc(10% + var(--s) * 35% + var(--hi) * 50%);
   background: color-mix(in srgb, var(--ink) var(--mix), var(--surface));
   border-color: color-mix(in srgb, var(--ink) var(--mix), var(--surface));
-  color: color-mix(in srgb, var(--ink) calc(100% - var(--s) * 100%), var(--on-ink));
+  color: color-mix(in srgb, var(--on-ink) calc(var(--hi) * 100%), var(--ink));
 }
 .char-sheet { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .char-sheet .demo { margin-bottom: 8px; }
@@ -426,10 +429,13 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 .zukan-q { font-size: 1.4rem; font-weight: 700; color: var(--muted); }
 /* Shade by how well you know it, as in the kana chart. */
 .zukan-tile.met {
-  --mix: calc(18% + var(--s) * 82%);
+  /* Two bands, light with ink text below half strength and dark with light text
+     above, so the text never sits on a mid-tone of its own colour (>= 5.7:1 both modes). */
+  --hi: clamp(0, (var(--s) - .5) * 1000, 1);
+  --mix: calc(10% + var(--s) * 35% + var(--hi) * 50%);
   background: color-mix(in srgb, var(--ink) var(--mix), var(--surface));
   border-color: color-mix(in srgb, var(--ink) var(--mix), var(--surface));
-  color: color-mix(in srgb, var(--ink) calc(100% - var(--s) * 100%), var(--on-ink));
+  color: color-mix(in srgb, var(--on-ink) calc(var(--hi) * 100%), var(--ink));
 }
 .zukan-tile .pic { color: inherit; max-width: 100%; }
 .zukan-tile .pic-scene { font-size: calc(var(--pic) * .5); gap: .1em; }
