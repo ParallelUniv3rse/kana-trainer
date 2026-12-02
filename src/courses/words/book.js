@@ -8,11 +8,16 @@
 //   Read alone   no voice until a word is tapped
 // Tapping a content word speaks it and opens its ずかん card; a sound word or
 // particle is only spoken. Buttons and prompts are English, book text is kana.
+// After the last page, questionsView asks two or three picture questions with
+// the word exercises, through a ctx built here (no runner, so no hearts), and
+// bookFinishView shows the XP and the read count.
 import * as store from '../../store.js';
 import { hasVoice, stop as stopSpeaking } from '../../speech.js';
 import * as router from '../../core/router.js';
 import { h, esc, ICON } from '../../core/dom.js';
 import { WORDS } from './content.js';
+import wordKind from './kind.js';
+import exerciseList from './exercises/index.js';
 import { picture } from './picture.js';
 import { openCard } from './card.js';
 import { bookById, lineParts, resolveWord } from './books.js';
@@ -273,4 +278,135 @@ export function closeBook(render = true) {
   stopSpeaking();
   router.setFullScreen(null);
   if (render) router.render();
+}
+
+const EXERCISES = new Map(exerciseList.map((e) => [e.type, e]));
+
+/**
+ * The questions after a book, one at a time, drawn by the word exercises with
+ * the runner's look (stage, footer, verdict) but no hearts and no retries.
+ *   queue      the exercises (buildBookQuestions)
+ *   say, settings  as for the reader
+ *   onClose()  the close button (nothing is graded)
+ *   onDone(results, mistakes)  after the last one: results is a Map of word
+ *              id -> { missed }
+ * Returns { el, state }.
+ */
+export function questionsView(queue, { say, settings, onClose, onDone }) {
+  const el = h(`<main class="screen lesson book-quiz">
+    <header class="lesson-top">
+      <button class="icon-btn" type="button" data-act="close" aria-label="Close book">${ICON.close}</button>
+      <div class="progress" role="progressbar" aria-label="Questions" aria-valuemin="0" aria-valuemax="${queue.length}"><span></span></div>
+      <span class="book-qcount"></span>
+    </header>
+    <section class="stage" aria-live="polite"></section>
+    <footer class="foot"><div class="foot-inner"><div class="verdict" role="status"></div><button class="btn primary check" type="button" disabled>Check</button></div></footer>
+  </main>`);
+  const stage = el.querySelector('.stage');
+  const foot = el.querySelector('.foot');
+  const verdictEl = el.querySelector('.verdict');
+  const btn = el.querySelector('.check');
+  const results = new Map();
+  let index = 0;
+  let mistakes = 0;
+  let action = null;
+
+  function setFoot({ label = 'Check', enabled = false, action: act, verdict = null }) {
+    foot.classList.remove('ok', 'bad');
+    verdictEl.innerHTML = '';
+    if (verdict) {
+      foot.classList.add(verdict.ok ? 'ok' : 'bad');
+      verdictEl.innerHTML = verdict.html;
+    }
+    btn.textContent = label;
+    btn.disabled = !enabled;
+    action = act;
+  }
+
+  const mark = (id, missed) => {
+    const prev = results.get(id);
+    results.set(id, { missed: !!(prev?.missed || missed) });
+  };
+
+  function next() {
+    stopSpeaking();
+    index += 1;
+    if (index >= queue.length) { onDone(results, mistakes); return; }
+    showQuestion();
+  }
+
+  function answer(ex, ok, { heard = false, verdict = null, slips = 0 } = {}) {
+    const it = ex.item;
+    mistakes += slips + (ok ? 0 : 1);
+    if (it) mark(it.id, !ok);
+    if (ok && !heard && it) say(wordKind.speakText(it));
+    if (!verdict) {
+      verdict = ok
+        ? { ok: true, html: `<b>Correct</b><span>${wordKind.verdict(it)}</span>` }
+        : { ok: false, html: `<b>Not quite</b><span>${wordKind.verdict(it)}</span>` };
+    }
+    setFoot({ label: index === queue.length - 1 ? 'Finish' : 'Continue', enabled: true, action: next, verdict });
+    progress(index + 1);
+    btn.focus();
+  }
+
+  function progress(n) {
+    el.querySelector('.progress span').style.width = `${(n / queue.length) * 100}%`;
+    el.querySelector('.progress').setAttribute('aria-valuenow', String(n));
+    el.querySelector('.book-qcount').textContent = `${Math.min(index + 1, queue.length)} / ${queue.length}`;
+  }
+
+  function showQuestion() {
+    const ex = queue[index];
+    stage.innerHTML = '';
+    stage.className = `stage ex-${ex.type}`;
+    progress(index);
+    setFoot({ enabled: false });
+    EXERCISES.get(ex.type).render(ex, {
+      stage,
+      answer: (ok, opts) => answer(ex, ok, opts),
+      mark,
+      setFoot,
+      next,
+      say,
+      settings,
+      item: (id) => WORDS[id],
+    });
+  }
+
+  btn.addEventListener('click', () => { if (!btn.disabled) action?.(); });
+  el.querySelector('[data-act="close"]').addEventListener('click', () => { stopSpeaking(); onClose?.(); });
+  // The runner's number keys: 1-4 pick an option.
+  el.addEventListener('keydown', (e) => {
+    if (/^[1-4]$/.test(e.key) && !document.querySelector('.sheet-back')) stage.querySelectorAll('.opt')[Number(e.key) - 1]?.click();
+  });
+  showQuestion();
+  return { el, state: () => ({ index, mistakes, results }) };
+}
+
+/**
+ * After a book's questions: the XP, how many words were read and how many
+ * times the book has been read, then Read again or Done.
+ */
+export function bookFinishView(book, { xp, count, words, streak, streakUp, onAgain, onDone }) {
+  const el = h(`<main class="screen finish book-finish" data-book="${esc(book.id)}">
+    <div class="book-cover-pic"></div>
+    <h1>Book finished</h1>
+    <p class="book-title jp" lang="ja">${esc(book.title)}</p>
+    <div class="tally">
+      <div><b>+${xp}</b><span>XP</span></div>
+      <div><b>${words}</b><span>words read</span></div>
+      <div class="${streakUp ? 'up' : ''}"><b>${streak}</b><span>day streak</span></div>
+    </div>
+    <p class="muted book-reads">${count === 1 ? 'First read. Read it again any time from the path or a word’s card.' : `Read ${count} times.`}</p>
+    <div class="finish-actions">
+      <button class="btn primary wide" type="button" data-act="done">Continue</button>
+      <button class="btn secondary wide" type="button" data-act="again">Read again</button>
+    </div>
+  </main>`);
+  el.querySelector('.book-cover-pic').appendChild(picture(book.pages[book.pages.length - 1].scene, { size: 'l' }));
+  el.querySelector('[data-act="done"]').onclick = onDone;
+  el.querySelector('[data-act="again"]').onclick = onAgain;
+  queueMicrotask(() => el.querySelector('[data-act="done"]').focus({ preventScroll: true }));
+  return { el };
 }

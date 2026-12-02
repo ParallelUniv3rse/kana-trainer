@@ -1,14 +1,15 @@
 // Node types on the words path. A node type draws its node and says what
 // tapping it does. Word lessons are `lesson` nodes (their words' pictures in a
 // practice square); group reviews are `review` nodes; picture books are
-// `book` nodes (the book's cover scene, opening the reader in book.js).
+// `book` nodes: a cover with a spine, the book's first scene and an open-book
+// icon. A locked book shows how many words in it you don't know yet.
 import * as store from '../../store.js';
 import { makeRegistry } from '../../core/registry.js';
 import { h, esc, ICON, sheet } from '../../core/dom.js';
 import { WORDS } from './content.js';
 import { lessonById } from './path.js';
 import { bookById } from './books.js';
-import { openBook } from './book.js';
+import { startBook } from './sessions.js';
 import { pic } from './ui.js';
 import { picture } from './picture.js';
 
@@ -49,12 +50,16 @@ const ICON_BOOK = '<svg viewBox="0 0 24 24" class="ic book-ic" aria-hidden="true
 
 nodeTypes.register({
   type: 'book',
+  // node.unknown: how many of the book's words you don't know yet.
   draw(node) {
     const book = bookById(node.lesson.book);
-    const face = `<span class="book-face" aria-hidden="true">${picture(book.pages[0].scene, { size: 's' }).outerHTML}${ICON_BOOK}</span>`;
-    return nodeLi(node, face, `Book: ${book.title}`, 'book-node');
+    const n = node.unknown || 0;
+    const badge = node.state === 'locked' && n ? `<span class="book-new" aria-hidden="true">${n} new</span>` : '';
+    const face = `<span class="book-face" aria-hidden="true">${picture(book.pages[0].scene, { size: 's' }).outerHTML}${ICON_BOOK}</span>${badge}`;
+    const label = `Book: ${book.title}${node.state === 'locked' && n ? `, ${n} new word${n === 1 ? '' : 's'}` : ''}`;
+    return nodeLi(node, face, label, 'book-node');
   },
-  start(node, env) { openBook(node.book, env); },
+  start(node) { startBook(node.book); },
 });
 
 function lessonSheet(lessonId, { startWordLesson }) {

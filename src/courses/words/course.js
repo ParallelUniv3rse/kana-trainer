@@ -9,7 +9,7 @@ import { pathView } from './path-screen.js';
 import { nodeTypes } from './nodes.js';
 import { settingsSection } from './settings.js';
 import exercises from './exercises/index.js';
-import { startWordLesson, startWordPractice } from './sessions.js';
+import { startWordLesson, startWordPractice, startBook, resumeBook } from './sessions.js';
 
 // A framed picture: the tab for the picture dictionary.
 const ICON_WORDS = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true">'
@@ -51,6 +51,8 @@ export function viewSwitch(onChange) {
 const wordsView = () => (store.get().ui.wordsView === 'zukan' ? 'zukan' : 'path');
 
 function wordsScreen(env) {
+  // A book waiting on its pre-book lesson opens once that lesson is complete.
+  resumeBook();
   let screen;
   if (wordsView() === 'zukan') {
     screen = zukanScreen(env);
@@ -68,6 +70,6 @@ export default {
   nodeTypes,
   exercises,
   kinds: [kind],
-  services: { startWordLesson, startWordPractice },
+  services: { startWordLesson, startWordPractice, startBook },
   settings: settingsSection,
 };
