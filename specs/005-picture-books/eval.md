@@ -109,3 +109,35 @@ Evaluator scratch (not in the repo): `/tmp/claude-0/-home-user-kana-trainer/5a3a
 Findings
 
 None.
+
+## Final, round 1 — PASS
+
+Range: `33cb90f..HEAD` (4e29f02). The feature is stacked on feature/004-word-lessons, so `33cb90f` is the base for the diff and for AC10. Graded against the spec as amended on 2026-12-02 (book sound words). Every criterion was re-checked from scratch at HEAD.
+
+Evaluator scratch (not in the repo): `/tmp/claude-0/-home-user-kana-trainer/5a3abd94-117a-5c49-b7c5-0fa8d2679883/scratchpad/efin/`. `modes.mjs` there seeds every book word as learned, then records what the stand-in voice from smoke_page.js says in each mode and taps a word and a sound word, in light and dark. Output `b/` comes from re-running `e3r1/run.mjs` and `e3r1/kb.mjs` (fresh progress: locked path, pre-book lesson, Listen read, questions, grading, reread from the path and from a card, keyboard). No run reported a console error, page error or failed request (`problems []`). Screenshots in shots/ were refreshed from these runs and from this verify run.
+
+| Item | Result | Evidence |
+|---|---|---|
+| AC1 | pass | Six files in `src/content/books/`: inaiinaibaa, buubuu, boku-no-tomodachi, karada, doubutsu, mogumogu. Path labels from the run: いない いない ばあ, ブーブー ガタンゴトン, ぼく の ともだち, かお と からだ, ワンワン いぬ, モグモグ. tests/books.test.js:15 test "books" (page count 4–10, a scene and one kana line per page) passes; `node scripts/run_tests.mjs` → `77 tests passed` |
+| AC2 | pass | `INFLECTIONS` (いない, ばあ → いないいないばあ) and `SOUND_WORDS` (シャリシャリ モグモグ パクッ ズルズル ゴクゴク) in src/courses/words/books.js:13-19. Tests "book words: every word in every line resolves" (books.test.js:52), "book path: … at most four new words" (:69), and "book check: a fixture book that breaks the four-new-words rule is reported" (:93, expects `too-many: 5 new words at its place (at most 4): ママ パパ ばあば じいじ あかちゃん`) all pass |
+| AC3 | pass | shots/light-book-page.png, shots/dark-book-page.png: the モグモグ page "2 / 8", the apple scene, the line りんご。 シャリシャリ。 as large running kana with a space between words, Back and Next. modes.mjs: `svg squares in page 0`. The tapped word's card shows りんご in three practice squares: shots/light-book-word.png |
+| AC4 | pass | modes.mjs taps りんご: `tap word said ["りんご"]`, the ずかん card opens (`card svgs 4`), shots/light-book-word.png, shots/dark-book-word.png. Tapping シャリシャリ: `sound word said ["シャリシャリ"] card open 0` (light and dark) |
+| AC5 | pass | shots/light-book-modes.png, shots/dark-book-modes.png: Listen, Read along, Read alone; Listen is `aria-checked="true"` by default. modes.mjs: Read alone `[]` after 1.5 s and after Next. Listen `["いない いない…","ばあ！ ワンワン！","いない いない…"]` with the page reaching 3 / 8 on its own. Read along `["いない いない…"]`, prompt "Say it", button "I said it", which turns to 2 / 8 (shots/light-book-along.png, shots/dark-book-along.png). With `quiet: true` the prompt is "Mouth it" (shots/light-book-along-quiet.png) |
+| AC6 | pass | After the last page in Listen mode: shots/light-book-questions.png, shots/dark-book-questions.png ("What is this?", 1 / 2). kb.mjs saw the listen-and-pick type too ("Which one do you hear", `sound big` button) |
+| AC7 | pass | shots/light-words-path-books.png, shots/dark-words-path-books.png: the book node is a cover with a spine and book icon, unlike the lesson squares; the locked one shows "5 new". run.mjs labels: `Book: いない いない ばあ, 5 new words, locked` … `Book: モグモグ, 9 new words, locked`. With ワンワン learned the node is `book-node open`; tapping shows "This book has 4 words you haven’t learned yet" (shots/light-book-first.png), the lesson runs to "Lesson complete", and Continue opens the book's mode choice (`book opened after pre-book lesson true`, light and dark) |
+| AC8 | pass | run.mjs reads `kana.progress.v1`: `books {}` → `{"inaiinaibaa":{"count":1,"last":"2026-12-02"}}`, xp 15 → 25, reviews `[1,2,1,1,1]` → `[2,3,2,2,2]`, done gains `words:book:inaiinaibaa`; `quiz hearts 0`. shots/dark-book-finish.png |
+| AC9 | pass | Reread from the done node: count 2, xp 40, reviews `[3,4,3,3,3]`. The ワンワン card lists `Read again: いない いない ばあ` and `ワンワン いぬ, not read yet` (shots/light-zukan-card-books.png, shots/dark-zukan-card-books.png); its button opens the book, and the read gives count 3, reviews `[4,5,4,4,4]` |
+| AC10 | pass | `git diff 33cb90f..HEAD -- src/core/ \| wc -l` → `0` |
+| AC11 | pass | `scripts/verify.sh --smoke --shots <scratch>/shots`: smoke PASS. `readFirstBook` (scripts/smoke.mjs:196) runs for light and dark (:173), compares `window.__smoke.said()` with every page line (:220-227) and answers the questions: shots/light-smoke-book-done.png, shots/dark-smoke-book-done.png |
+| AC12 | pass | verify `files` and `version` PASS; sw.js adds the 3 reader files and 7 content files to `FILES`, `VERSION` kana-v13 → kana-v16. The offline step reads a book to its end: shots/light-offline-book-done.png ("Book finished", "Read 2 times.") |
+| R1 | pass | AC1–AC12 met (rows above) |
+| R2 | pass | `scripts/verify.sh --smoke`: files, version, generated, rules, tests, smoke all PASS, `verify: ok` |
+| R3 | pass | `git diff --stat 33cb90f..HEAD -- src/core src/courses/kana src/app.js index.html` is empty. store.js only adds the `books` default, its load default and `recordBook`; `applySession` is unchanged. The smoke run passed the kana lesson, review, drill, chart and offline steps |
+| R4 | pass | Prompts and buttons are English (Listen, Read along, Read alone, Start reading, Back, Next, Say it, Mouth it, I said it, What is this?, Check, Learn 4 new words, Book finished, Read again). Words appear as pictures and kana only: book pages, question options, the card's book list (shots above); test "a page is…" asserts kana only |
+| R5 | pass | Book text is running text (exempt); a tapped word's card shows it in practice squares (shots/light-book-word.png, shots/light-zukan-card-books.png). No literal colour in the added CSS (`git diff 33cb90f..HEAD -- src/styles.css` added lines have no `#hex`, `rgb` or `hsl`). Dark mode is readable in every dark-* shot above |
+| R6 | pass | `src/core/` unchanged (AC10); the reader, node type, questions and grading live in src/courses/words/, the books in src/content/ |
+| R7 | pass | Close buttons `aria-label="Close book"`, sound "Play page" (book.js:75, 130), modes are a labelled `radiogroup`. kb.mjs: the pre-book sheet focuses "Learn 4 new words" with a 3px solid outline; Tab reaches the close button, sound button and options (3px outlines); after Check focus moves to Continue. Page-turn animation is only under `@media (prefers-reduced-motion: no-preference)` (styles.css:582) |
+
+Findings
+
+None.
