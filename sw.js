@@ -1,6 +1,6 @@
 // Stores the whole app on the device so it runs with no connection.
 // Bump VERSION whenever a file changes, so phones pick up the update.
-const VERSION = 'kana-v13';
+const VERSION = 'kana-v14';
 const FILES = [
   './',
   './index.html',
@@ -44,6 +44,8 @@ const FILES = [
   './src/courses/words/romaji.js',
   './src/courses/words/ui.js',
   './src/courses/words/path.js',
+  './src/courses/words/books.js',
+  './src/courses/words/book-check.js',
   './src/courses/words/path-screen.js',
   './src/courses/words/nodes.js',
   './src/courses/words/lesson.js',
@@ -63,6 +65,13 @@ const FILES = [
   './src/content/words/animals.js',
   './src/content/words/food.js',
   './src/content/drawings.js',
+  './src/content/path.js',
+  './src/content/books/inaiinaibaa.js',
+  './src/content/books/buubuu.js',
+  './src/content/books/boku-no-tomodachi.js',
+  './src/content/books/karada.js',
+  './src/content/books/doubutsu.js',
+  './src/content/books/mogumogu.js',
   './src/data/kana.js',
   './src/fonts/kana.woff2',
   './icons/icon-192.png',

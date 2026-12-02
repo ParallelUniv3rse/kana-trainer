@@ -31,6 +31,8 @@ export function pathView(env) {
     const sec = h(`<section class="unit" data-group="${esc(group.id)}"><header class="unit-head"><h2 class="jp" lang="ja">${esc(group.title)}</h2></header><ol class="nodes"></ol></section>`);
     const ol = sec.querySelector('ol');
     for (const lesson of lessons) {
+      // A node type with no drawing yet (books, until the reader lands) is left off.
+      if (!nodeTypes.get(lesson.type)) continue;
       const idx = ls.indexOf(lesson);
       const done = !!st.done[lesson.id];
       const open = st.settings.unlockAll || idx <= front;
