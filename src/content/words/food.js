@@ -1,0 +1,31 @@
+// Stage 1, group 4: food and drink (docs/curriculum.md).
+// パン and おちゃ are stage 0 words; they are listed here by reference.
+export default {
+  id: 'food',
+  stage: 1,
+  title: 'たべもの と のみもの',
+  words: [
+    { kana: 'ごはん', pic: '🍚', roots: ['まんま'], en: 'rice' },
+    { ref: 'パン' },
+    { kana: 'おにぎり', pic: '🍙', roots: [], en: 'riceball' },
+    { kana: 'たまご', pic: '🥚', roots: [], en: 'egg' },
+    { kana: 'にく', pic: '🍖', roots: [], en: 'meat' },
+    { kana: 'ラーメン', pic: '🍜', roots: [], en: 'ramen' },
+    { kana: 'みず', pic: '🚰', roots: [], en: 'water' },
+    { ref: 'おちゃ' },
+    { kana: 'ぎゅうにゅう', pic: '🥛', roots: [], en: 'milk' },
+    { kana: 'ジュース', pic: '🧃', roots: [], en: 'juice' },
+    { kana: 'りんご', pic: '🍎', roots: [], en: 'apple' },
+    { kana: 'バナナ', pic: '🍌', roots: [], en: 'banana' },
+    { kana: 'みかん', pic: '🍊', roots: [], en: 'tangerine' },
+    { kana: 'いちご', pic: '🍓', roots: [], en: 'strawberry' },
+    { kana: 'ぶどう', pic: '🍇', roots: [], en: 'grapes' },
+    { kana: 'もも', pic: '🍑', roots: [], en: 'peach' },
+    { kana: 'すいか', pic: '🍉', roots: [], en: 'watermelon' },
+    { kana: 'トマト', pic: '🍅', roots: [], en: 'tomato' },
+    { kana: 'にんじん', pic: '🥕', roots: [], en: 'carrot' },
+    { kana: 'ケーキ', pic: '🍰', roots: [], en: 'cake' },
+    { kana: 'アイス', pic: '🍦', roots: [], en: 'icecream' },
+    { kana: 'おかし', pic: '🍬', roots: [], en: 'sweets' },
+  ],
+};

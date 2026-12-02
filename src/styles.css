@@ -392,6 +392,74 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 .credits { font-size: .82rem; margin-top: 20px; }
 .app-version { font-size: .82rem; margin-top: 6px; }
 
+/* Word pictures (src/courses/words/picture.js). */
+.pic {
+  --pic: 2.6rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: .15em;
+  font-size: var(--pic); line-height: 1; color: var(--muted);
+}
+.pic-s { --pic: 1.6rem; }
+.pic-l { --pic: 4rem; }
+.pic-e { display: inline-block; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+.pic-scene { flex-wrap: wrap; font-size: calc(var(--pic) * .62); gap: .2em; }
+.pic-compare, .pic-seq { font-size: calc(var(--pic) * .8); gap: .25em; }
+.pic-hi { border-radius: 30%; background: var(--gold-bg); box-shadow: 0 0 0 .08em var(--gold); padding: .06em; }
+.pic-dim { opacity: .45; }
+.pic-side { display: inline-flex; padding: .08em; border-radius: 30%; }
+.pic-arrow { width: .55em; height: .55em; color: var(--muted); flex: none; }
+.pic-placeholder { width: 1em; height: 1em; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .pic-seq .pic-step, .pic-seq .pic-arrow { animation: pic-step .5s ease-out both; animation-delay: calc(var(--i) * .7s); }
+}
+@keyframes pic-step { from { opacity: 0; transform: scale(.7); } }
+
+/* ---------- the ずかん (src/courses/words/zukan.js) ---------- */
+.zukan-group { margin-bottom: 28px; }
+.zukan-group h2 { margin-bottom: 10px; }
+.zukan-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.zukan-tile {
+  aspect-ratio: 1; border-radius: 10px; border: 2px solid var(--line); background: var(--surface);
+  display: flex; align-items: center; justify-content: center; padding: 2px; color: var(--muted); overflow: hidden;
+}
+.zukan-tile.unmet { border-style: dashed; background: var(--paper); cursor: default; }
+.zukan-q { font-size: 1.4rem; font-weight: 700; color: var(--muted); }
+/* Shade by how well you know it, as in the kana chart. */
+.zukan-tile.met {
+  --mix: calc(18% + var(--s) * 82%);
+  background: color-mix(in srgb, var(--ink) var(--mix), var(--surface));
+  border-color: color-mix(in srgb, var(--ink) var(--mix), var(--surface));
+  color: color-mix(in srgb, var(--ink) calc(100% - var(--s) * 100%), var(--on-ink));
+}
+.zukan-tile .pic { color: inherit; max-width: 100%; }
+.zukan-tile .pic-scene { font-size: calc(var(--pic) * .5); gap: .1em; }
+.zukan-tile .pic-compare, .zukan-tile .pic-seq { font-size: calc(var(--pic) * .62); gap: .1em; }
+
+/* ---------- word cards (src/courses/words/card.js) ---------- */
+.word-card { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.word-pic { min-height: 4.4rem; display: grid; place-items: center; }
+.word-kana { --sq: min(64px, calc((min(100vw, 520px) - 40px - (var(--n) - 1) * 4px) / var(--n))); display: flex; gap: 4px; justify-content: center; width: 100%; }
+.word-sq {
+  position: relative; flex: none; display: grid; place-items: center;
+  width: var(--sq); aspect-ratio: 1;
+  border: 2px solid var(--grid); border-radius: 10px; background: var(--surface);
+}
+.word-sq .grid-svg { position: absolute; inset: 0; }
+.word-sq .jp { position: relative; font-size: calc(var(--sq) * .62); line-height: 1; font-weight: 500; color: var(--ink); }
+.word-family { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.word-links { display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.word-link-ic { width: 22px; height: 22px; color: var(--muted); flex: none; }
+.word-chip { height: auto; min-height: 46px; padding: 4px 8px; display: inline-flex; flex-direction: column; gap: 2px; background: var(--surface); color: var(--ink); }
+.word-chip small { font-size: .85rem; }
+.word-chip.unmet { border-style: dashed; background: var(--paper); color: var(--muted); font-weight: 700; justify-content: center; }
+.word-chip.self { border-color: var(--ink); background: var(--ink); color: var(--on-ink); justify-content: center; }
+.word-mb { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.mb-row { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 12px; }
+.mb-row .jp { font-size: 1.1rem; }
+.mb-mark { font-size: 1.4rem; }
+.mb-yes { border-color: var(--ok); }
+.word-card .sound { width: 56px; height: 56px; }
+.word-card .sound .ic { width: 28px; height: 28px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
